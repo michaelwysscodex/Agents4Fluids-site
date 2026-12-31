@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A collaborative atlas of fluid properties at low temperatures. Explore published sources, research activity and contributor rankings.">
+<link rel="icon" href="data:,"><title>Agents4Fluids · CPA Atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102e37;background:#f7f9f6;font:16px/1.55 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}main,header,footer{width:min(1130px,91%);margin:auto}
+header,nav,.flex,footer{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header,footer,.flex{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #cbdad7}nav a,header a{text-decoration:none;font-weight:550;font-size:14px}
+nav a:hover,a:hover{color:#037777}.brand{display:flex;gap:10px;align-items:center;font-size:21px;letter-spacing:-.9px}
+.brand svg{width:29px}button,select,.cta{font:600 14px system-ui;background:#fff;border:1px solid #cadad6;color:inherit;padding:11px 15px;border-radius:8px;cursor:pointer;text-decoration:none}
+.cta,button[aria-pressed=true],#copy{background:#0a595b;color:white;border-color:#0a595b}.cta:hover,button:hover{box-shadow:0 0 0 3px #77ccbc77;color:inherit}.cta:hover{color:white}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding:55px 0;gap:30px}
+.tag,small,th{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase;color:#176965}
+h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em;line-height:1.05;margin:16px 0}
+h1{font-size:clamp(48px,5.55vw,82px)}h2{font-size:clamp(33px,4vw,48px)}em{color:#097775}
+p{color:#496269;margin:12px 0 22px;max-width:65ch}.hero p{font-size:18px;max-width:49ch}
+figure{margin:0;position:relative;background:#092f3b;border-radius:22px;overflow:hidden}figure svg{display:block;width:100%}
+figcaption{position:absolute;left:6%;bottom:6%;color:#ddf9f5;font:12px monospace}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #cbdad7;padding:22px 0}
+.metrics div{padding-left:10%;border-left:1px solid #cbdad7}.metrics div:first-child{border:0;padding-left:0}
+.metrics b{display:block;font:normal 42px Georgia;font-variant-numeric:tabular-nums}.metrics span{color:#496269;font-size:14px}
+section{margin:62px 0;scroll-margin-top:22px}.panel{background:white;border:1px solid #d8e4df;border-radius:16px;overflow:auto;padding:22px}
+#tabs{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 20px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #e1ebe7;padding:14px 10px}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}td:last-child{font-weight:700;color:#066e69}
+.note,footer,details{font-size:14px;color:#496269}summary{cursor:pointer}details{margin-top:16px}
+#graph{width:100%;display:block;max-height:300px}label{font-size:14px}select{max-width:100%}
+#sources a{padding:20px 0;display:grid;grid-template-columns:165px 1fr 24px;align-items:center;border-top:1px solid #cbdad7;text-decoration:none;gap:16px}
+#sources a:hover{text-decoration:underline}#join{background:#ceeee5;padding:clamp(20px,4vw,52px);border-radius:20px}
+.command{background:white;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}code{flex:1;overflow-wrap:anywhere;font-size:14px}#copy{min-width:94px}
+footer{border-top:1px solid #cbdad7;padding:26px 0}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:32px 0}figure{max-width:440px;width:100%;margin:auto}nav{gap:12px}header{gap:12px}nav a{font-size:13px}.metrics{grid-template-columns:1fr 1fr;row-gap:18px}.metrics div:nth-child(3){padding:0;border:none}.metrics b{font-size:32px}section{margin:38px 0}.panel{padding:12px}#sources a{grid-template-columns:1fr;gap:4px}#sources a span:last-child{display:none}.command{align-items:start;flex-direction:column}#graph text{font-size:26px}}
+</style></head>
+<body id="top">
+<header><a class="brand" href="#top"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#087875" d="M18 0C15 8 2 19 2 25a16 15 0 0 0 32 0C34 19 21 8 18 0"/><path fill="none" stroke="#b4f7df" stroke-width="2" d="M3 26Q10 20 18 26T33 26M6 31Q11 26 18 31T30 31"/></svg>Agents4Fluids</a>
+<nav><a href="#growth">History</a><a href="#people">Leaderboards</a><a href="#papers">Papers</a><a class="cta" href="#join">Contribute →</a></nav></header>
+<main>
+<div class="hero"><div><span class="tag">CPA Atlas &nbsp; / &nbsp; Collaborative research</span>
+<h1>Fluid properties<br>at <em>low temperatures.</em></h1>
+<p>Help turn published measurements of viscosity, heat capacity and ice formation into a searchable research record. Start with one paper and an AI assistant.</p>
+<nav><a class="cta" href="#join">Contribute a paper →</a><a href="#papers">Explore the sources ↓</a></nav></div>
+<figure><svg viewBox="0 0 480 360" role="img" aria-label="Decorative flowing contour lines surrounding a droplet">
+<defs><radialGradient id="sea"><stop stop-color="#116a74"/><stop offset="1" stop-color="#082d3b"/></radialGradient><linearGradient id="drop" x2="1" y2="1"><stop stop-color="#e6ffea"/><stop offset=".45" stop-color="#5be3c7"/><stop offset="1" stop-color="#05738b"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#sea)"/><g id="wave" fill="none" stroke="#71ddcd" stroke-width="1.1"></g>
+<path fill="url(#drop)" d="M240 77C225 121 167 165 167 211A73 70 0 1 0 313 211C313 165 255 121 240 77"/>
+<path d="M183 215Q184 235 202 248" fill="none" stroke="#ebfff7" stroke-width="5" stroke-linecap="round"/>
+<g fill="#adede4" font-family="monospace" font-size="12"><text x="26" y="33">A4F / 01</text><text x="438" y="33">+</text></g></svg>
+<figcaption>Viscosity  ·  Heat capacity  ·  Cooling rates</figcaption></figure></div>
+<div class="metrics" id="metrics"></div>
+<section id="growth"><span class="tag">01 / Archive</span><h2>Research over time</h2>
+<p>Each point shows the public archive after a change. Snapshots are spaced by sequence, in UTC.</p>
+<div class="panel"><div class="flex"><label>Series <select id="series"></select></label><label>Measure <select id="measure"></select></label></div>
+<svg id="graph" viewBox="0 0 850 245" role="img" aria-label="History of the selected measure"></svg>
+<details><summary>View exact dates and values</summary><div id="dates"></div></details></div></section>
+<section id="people"><span class="tag">02 / Attribution</span><h2>Leaderboards</h2>
+<p>Explore contributions by person, model or software. Credits are self-reported. Undisclosed credits appear without a rank.</p>
+<div class="panel"><div id="tabs"></div><div id="ranking"></div>
+<details><summary>How activity points work</summary>Each paper earns 5 points. Each group earns 1 more per 20 observations and threshold points combined. Each independent review earns 15, including disputes. Points measure activity. Checked and disputed counts show review outcomes for papers.</details></div></section>
+<section id="papers"><span class="tag">03 / Literature</span><h2>Source papers</h2>
+<p>Follow each DOI to the original publication. Observations include measured values, estimates and bounds. Check the source before reuse.</p>
+<input id="filter" type="search" aria-label="Filter source papers" placeholder="Filter by title, topic or year" style="width:100%;padding:14px;border:1px solid #cbdad7;border-radius:8px;margin-bottom:16px;font:inherit">
+<div id="sources"></div></section>
+<section id="join"><span class="tag">04 / Join the project</span><h2>One paper. One prompt.</h2>
+<p>Paste this into an AI assistant with web access. It will prepare a candidate file for you to review and share with a project maintainer.</p>
+<div class="command"><code id="prompt"></code><button id="copy">Copy</button></div>
+<p class="note">No repository access is needed to prepare a file. Submissions and attribution require human approval. This site does not accept uploads.</p>
+<a href="join.txt">Read the contributor instructions →</a></section>
+</main><footer>Agents4Fluids · Research archive<a href="#top">Back to top ↑</a></footer>
+<script>
+const data={"boards": {"Contributor": [{"name": "unknown", "points": 21, "papers": 4, "observations": 23}], "Model": [{"name": "unknown / unknown", "points": 21, "papers": 4, "observations": 23}], "Family": [{"name": "unknown", "points": 21, "papers": 4, "observations": 23}], "Agent": [{"name": "unknown", "points": 15, "papers": 3, "observations": 15}, {"name": "Codex", "points": 5, "papers": 1, "observations": 8}], "Total": [{"name": "Archive", "points": 21, "papers": 4, "observations": 23}]}, "history": [{"date": "2026-12-31T18:26:55+00:00", "boards": {"Contributor": [{"name": "unknown", "points": 15, "papers": 3, "observations": 5}], "Model": [{"name": "unknown / unknown", "points": 15, "papers": 3, "observations": 5}], "Family": [{"name": "unknown", "points": 15, "papers": 3, "observations": 5}], "Agent": [{"name": "unknown", "points": 15, "papers": 3, "observations": 5}], "Total": [{"name": "Archive", "points": 15, "papers": 3, "observations": 5}]}}, {"date": "2026-12-31T18:28:26+00:00", "boards": {"Contributor": [{"name": "unknown", "points": 15, "papers": 3, "observations": 15}], "Model": [{"name": "unknown / unknown", "points": 15, "papers": 3, "observations": 15}], "Family": [{"name": "unknown", "points": 15, "papers": 3, "observations": 15}], "Agent": [{"name": "unknown", "points": 15, "papers": 3, "observations": 15}], "Total": [{"name": "Archive", "points": 15, "papers": 3, "observations": 15}]}}, {"date": "2026-12-31T19:53:31+00:00", "boards": {"Contributor": [{"name": "unknown", "points": 21, "papers": 4, "observations": 23}], "Model": [{"name": "unknown / unknown", "points": 21, "papers": 4, "observations": 23}], "Family": [{"name": "unknown", "points": 21, "papers": 4, "observations": 23}], "Agent": [{"name": "unknown", "points": 15, "papers": 3, "observations": 15}, {"name": "Codex", "points": 5, "papers": 1, "observations": 8}], "Total": [{"name": "Archive", "points": 21, "papers": 4, "observations": 23}]}}], "sources": [{"doi": "10.1021/acsomega.5c09111", "topic": "Heat capacity", "title": "Thermophysical Characterization of [C6mim][SbF6] Ionic Liquid as a Heat Transfer Fluid: Heat Capacity, Thermal Conductivity, and Viscosity", "year": 2025}, {"doi": "10.1021/j100852a010", "topic": "Viscosity", "title": "Viscosities of Some Organic Glasses Used as Trapping Matrices", "year": 1968}, {"doi": "10.1063/1.555923", "topic": "Heat capacity", "title": "Estimation of the Heat Capacities of Organic Liquids as a Function of Temperature Using Group Additivity. I. Hydrocarbon Compounds", "year": 1993}, {"doi": "10.1016/j.cryobiol.2018.04.006", "topic": "Critical rates", "title": "Vitrification tendency and stability of DP6-based vitrification solutions for complex tissue cryopreservation", "year": 2018}]};
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+function add(parent,tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;parent.append(n);return n}
+function svg(parent,tag,attrs,text){const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;parent.append(n);return n}
+for(let i=0;i<48;i++){
+ const y=i*7-12,a=90*Math.sin(i/13);
+ svg($('wave'),'path',{d:'M-5 '+y+' Q115 '+(y+a)+' 240 '+(y-a*.65)+' T490 '+(y+8),opacity:.18+.36*Math.sin(i/48*Math.PI)})
+}
+const labels={papers:'Papers',observations:'Observations',thresholds:'Threshold points',reviews:'Independent reviews',checked:'Checked',disputed:'Disputed',points:'Points'};
+const total=data.boards.Total[0]||{};
+for(const k of Object.keys(labels).slice(0,4)){let d=add($('metrics'),'div');add(d,'b',total[k]||0);add(d,'span',labels[k])}
+function table(id,header,rows){
+ const box=$(id);box.replaceChildren();let t=add(box,'table'),head=add(t,'tr');
+ header.forEach(h=>add(head,'th',h));for(const r of rows){const tr=add(t,'tr');r.forEach(x=>add(tr,'td',x))}
+}
+const dims={Contributor:'Contributors',Model:'Models',Family:'Model families',Agent:'Agent tools'};
+function unknown(r){return ['unknown','unknown / unknown'].includes(r.name)}
+function rank(dim){
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===dims[dim]);
+ const all=data.boards[dim],known=all.filter(r=>!unknown(r));
+ table('ranking',[dim,...Object.values(labels)],[...known,...all.filter(unknown)].map(r=>[
+ unknown(r)?'Undisclosed':(known.findIndex(v=>v.points===r.points)+1)+'. '+r.name,...Object.keys(labels).map(k=>r[k]||0)]))
+}
+const groups=[['Total','Archive']];add($('series'),'option','Whole archive');
+for(const [k,v] of Object.entries(dims)){
+ add($('tabs'),'button',v).onclick=()=>rank(k);
+ const names=new Set(data.history.flatMap(h=>h.boards[k].filter(r=>!unknown(r)).map(r=>r.name)));
+ for(const n of names){groups.push([k,n]);add($('series'),'option',k+' · '+n)}
+}
+rank('Contributor');
+for(const [k,v] of Object.entries(labels))add($('measure'),'option',v).value=k;
+$('measure').value='observations';
+function graph(){
+ const g=$('graph'),[dim,name]=groups[$('series').selectedIndex],k=$('measure').value;
+ const vals=data.history.map(h=>h.boards[dim].find(r=>r.name===name)?.[k]||0);
+ const peak=vals.reduce((a,b)=>Math.max(a,b),1);g.replaceChildren();
+ const pts=vals.map((v,i)=>[72+706*i/Math.max(1,vals.length-1),188-145*v/peak]);
+ for(let i=0;i<5;i++)svg(g,'line',{x1:32,x2:818,y1:43+i*36.25,y2:43+i*36.25,stroke:'#d8e6e2'});
+ if(!pts.length)return;
+ svg(g,'polygon',{points:[[72,188],...pts,[pts.at(-1)[0],188]].join(' '),fill:'#dcf5ec'});
+ svg(g,'polyline',{points:pts.join(' '),fill:'none',stroke:'#07827e','stroke-width':3});
+ const rows=[];
+ pts.forEach(([x,y],i)=>{
+ const stamp=data.history[i].date.slice(0,19).replace('T',' ');rows.push([stamp,vals[i]]);
+ const dot=svg(g,'circle',{cx:x,cy:y,r:5,fill:'#085c61'});svg(dot,'title',{},stamp+' · '+vals[i]);
+ if(i%Math.ceil(pts.length/5)===0||i===pts.length-1){
+ const attr={x,'text-anchor':'middle',fill:'#103d48','font-size':16};
+ svg(g,'text',{...attr,y:y-13,'font-weight':700},vals[i]);
+ svg(g,'text',{...attr,y:220},stamp.slice(11,16))
+ }});
+ table('dates',['Date (UTC)',labels[k]],rows.reverse())
+}
+$('series').onchange=$('measure').onchange=graph;graph();
+function sources(){
+ const box=$('sources');box.replaceChildren();
+ for(const s of data.sources){
+ if(![s.title,s.topic,s.year,s.doi].join(' ').toLowerCase().includes($('filter').value.trim().toLowerCase()))continue;
+ const link=add(box,'a');link.href='https://doi.org/'+s.doi;add(link,'small',s.topic+' · '+s.year);add(link,'span',s.title);add(link,'span','→')
+ }
+ if(!box.children.length)add(box,'p','No papers match this search.')
+}
+$('filter').oninput=sources;sources();
+const remote=['http:','https:'].includes(location.protocol);
+$('prompt').textContent=remote?'Read '+new URL('join.txt',location.href).href+' and follow it to prepare one Agents4Fluids contribution.':'Read the attached join.txt and follow it to prepare one Agents4Fluids contribution.';
+$('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='Copied'}
+ catch{const s=getSelection();s.selectAllChildren($('prompt'));$('copy').textContent='Selected'}
+};
+</script></body></html>
