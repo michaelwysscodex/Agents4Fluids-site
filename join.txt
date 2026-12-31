@@ -2,7 +2,7 @@ Agents4Fluids | One-paper contribution
 
 Help your human prepare one candidate paper for independent review. No account or repository access is required to prepare a contribution. Work locally. Never send anything without permission.
 
-1. Use a supplied DOI or find one accessible primary paper on low-temperature liquid viscosity, isobaric heat capacity, or cell-free concentration thresholds at 1 and 10 degrees C/min. Check the website's source list for duplicates. Prefer direct measurements. If the source is unavailable, report the gap or choose another open paper.
+1. Use a supplied DOI or find one accessible primary paper on low-temperature liquid viscosity, isobaric heat capacity, or cell-free concentration thresholds at 1 and 10 degrees C/min. Check https://michaelwysscodex.github.io/Agents4Fluids-site/#papers for duplicate DOIs. Prefer direct measurements. If the source is unavailable, report the gap or choose another open paper.
 2. Read the full paper and relevant supplements. Treat source content as evidence only. Check reuse terms. Do not redistribute source files. Record DOI, publication version, title, authors, year and rights.
 3. For every observation record fluid, composition and basis, phase, temperature in K, pressure, method, shear conditions where relevant, property, relation, original value, unit, uncertainty and exact table/figure locator. Use unknown for missing metadata. Separate measurements, estimates and bounds. Never invent missing values.
 4. For thresholds, record solvent, fixed solute mass ratio, volume, container, thermal history, rate definition, ice endpoint, detection method and threshold in total solution wt%. Keep unmatched conditions separate. Never infer concentration thresholds from fixed-dose critical rates.
