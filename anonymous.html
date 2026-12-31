@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline paper kit · Agents4Fluids</title>
+<style>
+body{font:16px/1.55 system-ui;color:#103d48;background:#f6faf9;margin:40px auto;width:min(90%,780px)}
+h1{font:42px Georgia;letter-spacing:-1px}section{padding:20px;background:white;border:1px solid #cadad6;border-radius:14px;margin:20px 0}
+textarea,pre{display:block;box-sizing:border-box;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f6faf9;border:1px solid #cadad6;border-radius:8px}
+button,a{display:inline-block;border:0;border-radius:8px;font:600 15px system-ui;color:white;background:#075b58;padding:13px;cursor:pointer;margin:12px 0}
+[hidden]{display:none}summary{cursor:pointer}#status{font-weight:600}
+</style></head><body>
+<strong>Agents4Fluids / Local workspace</strong>
+<h1>Prepare an anonymous paper</h1>
+<p><b>Offline only. Nothing is submitted.</b> Save this page, open the saved file, then disconnect before entering data. No trackers, external scripts, network calls or account are needed. Online assistants and hosting providers may keep logs. Use a local model and a legally obtained source if privacy is important.</p>
+<section><h2>1. Give a local assistant the task</h2>
+<p id="task">Use the supplied full paper and schema to extract one unreviewed fluid record as a JSON object. Prioritize low-temperature liquid viscosity, heat capacity or matched cell-free thresholds at 1 and 10 °C/min. Record the source authors, DOI, year, reuse terms and version. Preserve original units, pressure, composition basis, phase, shear conditions, uncertainty, evidence type and exact table or figure locators. Keep repeats separate. Do not infer thresholds from critical rates. Do not invent values or include contributor identifiers, model names, usernames or private file paths. Use a neutral paper ID based on the first source author and year. Return just the paper object. Work offline and do not submit it anywhere.</p>
+<details><summary>Paper schema for your assistant</summary><pre id="schema"></pre></details></section>
+<section><h2>2. Check the candidate</h2>
+<label for="input">Paste a paper object or submission JSON. Only the paper is retained.</label>
+<textarea id="input" rows="10" autocomplete="off" spellcheck="false"></textarea>
+<button id="check">Check and preview</button>
+<div role="status" id="status"></div>
+<div id="result" hidden><pre id="preview"></pre>
+<label><input id="consent" type="checkbox"> I checked all text and IDs for personal details. The author names belong to the source publication.</label><br>
+<a hidden id="save" download="paper.json">Save paper.json</a></div></section>
+<p>Keep the file on your device until an anonymous delivery service is available. Posting an issue, pull request or comment will associate your GitHub account with the submission.</p>
+<script>
+const schema={"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "properties": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"}, "doi": {"type": "string", "pattern": "^10\\.\\d{4,9}/\\S+$"}, "title": {"type": "string", "pattern": "\\S"}, "authors": {"type": "string", "pattern": "\\S"}, "year": {"type": "integer", "minimum": 1700}, "rights": {"type": "string", "pattern": "\\S"}, "observations": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"}, "fluid": {"type": "string", "pattern": "\\S"}, "property": {"enum": ["dynamic_viscosity", "molar_cp", "specific_cp", "volumetric_cp", "ccr", "cwr"]}, "value": {"type": "number", "exclusiveMinimum": 0}, "unit": {"type": "string", "pattern": "\\S"}, "temperature_K": {"anyOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "null"}]}, "phase": {"type": "string", "pattern": "\\S"}, "relation": {"enum": ["=", "\u003c", ">", "approx"]}, "evidence": {"enum": ["measured", "recommended", "estimate", "fit", "bound"]}, "locator": {"type": "string", "pattern": "\\S"}, "method": {"type": "string", "pattern": "\\S"}, "uncertainty": {"type": "string", "pattern": "\\S"}}, "required": ["id", "fluid", "property", "value", "unit", "temperature_K", "phase", "relation", "evidence", "locator", "method", "uncertainty"], "additionalProperties": false}}, "series": {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"}, "protocol": {"type": "object", "properties": {"solute_ratio": {"type": "string", "pattern": "\\S"}, "solvent": {"type": "string", "pattern": "\\S"}, "endpoint": {"type": "string", "pattern": "\\S"}, "volume": {"type": "string", "pattern": "\\S"}, "container": {"type": "string", "pattern": "\\S"}, "thermal_history": {"type": "string", "pattern": "\\S"}, "method": {"type": "string", "pattern": "\\S"}}, "required": ["solute_ratio", "solvent", "endpoint", "volume", "container", "thermal_history", "method"], "additionalProperties": false}, "thresholds": {"type": "array", "items": {"type": "object", "properties": {"rate_C_min": {"enum": [1, 10]}, "wt_pct": {"type": "number", "exclusiveMinimum": 0, "maximum": 100}, "locator": {"type": "string", "pattern": "\\S"}, "evidence": {"enum": ["reported", "interpolated"]}, "uncertainty": {"type": "string", "pattern": "\\S"}}, "required": ["rate_C_min", "wt_pct", "locator", "evidence", "uncertainty"], "additionalProperties": false}, "minItems": 1}}, "required": ["id", "protocol", "thresholds"], "additionalProperties": false}}}, "required": ["id", "doi", "title", "authors", "year", "rights", "observations", "series"], "additionalProperties": false};
+const $=id=>document.getElementById(id);
+$('schema').textContent=JSON.stringify(schema,null,2);
+function validate(v,s,path){
+ if(s.anyOf){if(v===null)return;return validate(v,s.anyOf.find(x=>x.type==='number'),path)}
+ const type=Array.isArray(v)?'array':typeof v;
+ if(v===null || (s.type==='integer'?!Number.isInteger(v):s.type && s.type!==type) ||
+ (s.pattern&&!new RegExp(s.pattern).test(v)) || (s.enum&&!s.enum.includes(v)) ||
+ (type==='number'&&!Number.isFinite(v)) || v<s.minimum || v>s.maximum || v<=s.exclusiveMinimum)throw Error('Invalid '+path);
+ if(type==='object'){
+ for(const k of s.required||[])if(!Object.hasOwn(v,k))throw Error('Missing '+path+'.'+k);
+ for(const [k,x] of Object.entries(v)){
+ if(!Object.hasOwn(s.properties,k))throw Error('Remove extra field at '+path);
+ validate(x,s.properties[k],path+'.'+k)
+ }}
+ if(type==='array'){
+ if(v.length<s.minItems)throw Error('Empty '+path);
+ v.forEach((x,i)=>validate(x,s.items,path+'['+i+']'))
+ }}
+function reset(){
+ $('status').textContent='';$('result').hidden=true;$('save').hidden=true;$('consent').checked=false;
+ if($('save').hasAttribute('href'))URL.revokeObjectURL($('save').href);
+ $('save').removeAttribute('href');$('preview').textContent=''
+}
+$('input').oninput=reset;
+$('consent').onchange=()=>{$('save').hidden=!$('consent').checked};
+$('check').onclick=()=>{
+ reset();
+ try{
+ const raw=JSON.parse($('input').value), paper=raw.paper??raw;
+ validate(paper,schema,'paper');
+ if(!paper.observations.length&&!paper.series.length)throw Error('Add observations or a threshold series.');
+ const text=JSON.stringify(paper,null,2);
+ if(/@|https?:\/\/github\.com|[\\/]Users[\\/]|\/home\//i.test(text))throw Error('Remove personal addresses, GitHub links and local file paths.');
+ $('preview').textContent=text;
+ $('save').href=URL.createObjectURL(new Blob([text+'\n'],{type:'application/json'}));
+ $('result').hidden=false;
+ $('status').textContent='Structure checked. Credit fields excluded. Scientific and privacy review still required.'
+ }catch(e){$('status').textContent=e instanceof SyntaxError?'Invalid JSON. Paste only the JSON object.':e.message}
+};
+</script></body></html>
