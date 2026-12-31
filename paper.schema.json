@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "doi": {
+      "type": "string",
+      "pattern": "^10\\.\\d{4,9}/\\S+$"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "authors": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 1700
+    },
+    "rights": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "fluid": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "property": {
+            "enum": [
+              "dynamic_viscosity",
+              "molar_cp",
+              "specific_cp",
+              "volumetric_cp",
+              "ccr",
+              "cwr"
+            ]
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "temperature_K": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phase": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "relation": {
+            "enum": [
+              "=",
+              "<",
+              ">",
+              "approx"
+            ]
+          },
+          "evidence": {
+            "enum": [
+              "measured",
+              "recommended",
+              "estimate",
+              "fit",
+              "bound"
+            ]
+          },
+          "locator": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "method": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uncertainty": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "fluid",
+          "property",
+          "value",
+          "unit",
+          "temperature_K",
+          "phase",
+          "relation",
+          "evidence",
+          "locator",
+          "method",
+          "uncertainty"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "protocol": {
+            "type": "object",
+            "properties": {
+              "solute_ratio": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "solvent": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "endpoint": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "volume": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "container": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "thermal_history": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "method": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "solute_ratio",
+              "solvent",
+              "endpoint",
+              "volume",
+              "container",
+              "thermal_history",
+              "method"
+            ],
+            "additionalProperties": false
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rate_C_min": {
+                  "enum": [
+                    1,
+                    10
+                  ]
+                },
+                "wt_pct": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                },
+                "locator": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "evidence": {
+                  "enum": [
+                    "reported",
+                    "interpolated"
+                  ]
+                },
+                "uncertainty": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "rate_C_min",
+                "wt_pct",
+                "locator",
+                "evidence",
+                "uncertainty"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "protocol",
+          "thresholds"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "id",
+    "doi",
+    "title",
+    "authors",
+    "year",
+    "rights",
+    "observations",
+    "series"
+  ],
+  "additionalProperties": false
+}
