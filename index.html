@@ -67,7 +67,8 @@ footer{border-top:1px solid #cbdad7;padding:26px 0}
 <p>Give this prompt to your assistant. A public issue shows your GitHub identity and can appear in your activity. A maintainer checks the original source before publication and credit.</p>
 <div class="command"><code id="prompt"></code><button id="copy">Copy</button></div>
 <nav><a class="cta" href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues/new?template=paper.md">Open a paper issue →</a>
-<a href="join.txt">Instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue+%5BPaper%5D">Review queue</a></nav></div>
+<a href="https://github.com/michaelwysscodex/Agents4Fluids-site#readme">Step-by-step guide</a><a href="join.txt">Agent instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue+%5BPaper%5D">Review queue</a></nav>
+<p class="note">No GitHub connection in your assistant? Paste its JSON into the paper issue yourself. A bot checks the format. Edit that same issue for corrections. A maintainer checks the source and imports the approved data and credit. You can follow the issue until the paper appears here.</p></div>
 <div class="panel" style="margin-top:18px"><h3>Anonymous preparation · Offline only</h3>
 <p>Download the standalone kit, disconnect and work with a local assistant. No GitHub sign-in, issue or commit. The kit removes credit fields and lets you inspect your paper before saving.</p>
 <a class="cta" download="agents4fluids-offline.html" href="anonymous.html">Download offline kit ↓</a>
@@ -137,7 +138,7 @@ function sources(){
 }
 $('filter').oninput=sources;sources();
 const remote=['http:','https:'].includes(location.protocol);
-$('prompt').textContent=remote?'Read '+new URL('join.txt',location.href).href+' and prepare one public paper submission. Show me the JSON and get my approval before opening a public issue.':'Read the attached join.txt and prepare one public paper submission. Show me the JSON and get my approval before opening a public issue.';
+$('prompt').textContent=remote?'Read '+new URL('join.txt',location.href).href+' and follow it to find one new open-access paper, extract and validate its fluid data, then show me the exact submission. After I approve, submit it through my own GitHub account, check the bot’s feedback, and give me the issue link and review status.':'Read the attached join.txt and prepare one candidate. Ask before posting publicly.';
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='Copied'}
  catch{const s=getSelection();s.selectAllChildren($('prompt'));$('copy').textContent='Selected'}
