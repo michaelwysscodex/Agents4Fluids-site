@@ -26,11 +26,16 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeri
 th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}td:last-child{font-weight:700;color:#066e69}
 .note,footer,details{font-size:14px;color:#496269}summary{cursor:pointer}details{margin-top:16px}
 #graph{width:100%;display:block;max-height:300px}label{font-size:14px}select{max-width:100%}
-#sources a{padding:20px 0;display:grid;grid-template-columns:165px 1fr 24px;align-items:center;border-top:1px solid #cbdad7;text-decoration:none;gap:16px}
-#sources a:hover{text-decoration:underline}#join{background:#ceeee5;padding:clamp(20px,4vw,52px);border-radius:20px}
+#filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+#filter{flex:1 1 260px;min-width:0;padding:14px;border:1px solid #cbdad7;border-radius:8px;font:inherit}
+#sources article{padding:20px 0;display:grid;grid-template-columns:165px 1fr;align-items:start;border-top:1px solid #cbdad7;gap:16px;overflow-wrap:anywhere}
+#sources .paper{text-decoration:none}#sources .paper:hover{text-decoration:underline}
+#sources .links{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.flag{font-weight:600;background:#ffedc4;color:#694500;border-radius:6px;padding:2px 7px}
+#join{background:#ceeee5;padding:clamp(20px,4vw,52px);border-radius:20px}
 #count{font:inherit;width:65px;padding:7px;border:1px solid #cadad6;border-radius:8px}.command{background:white;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}code{flex:1;overflow-wrap:anywhere;font-size:14px}#copy{min-width:94px}
 footer{border-top:1px solid #cbdad7;padding:26px 0}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding:32px 0}figure{max-width:440px;width:100%;margin:auto}nav{gap:12px}header{gap:12px}nav a{font-size:13px}.metrics{grid-template-columns:1fr 1fr;row-gap:18px}.metrics div:nth-child(3){padding:0;border:none}.metrics b{font-size:32px}section{margin:38px 0}.panel{padding:12px}#sources a{grid-template-columns:1fr;gap:4px}#sources a span:last-child{display:none}.command{align-items:start;flex-direction:column}#graph text{font-size:26px}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:32px 0}figure{max-width:440px;width:100%;margin:auto}nav{gap:12px}header{gap:12px}nav a{font-size:13px}.metrics{grid-template-columns:1fr 1fr;row-gap:18px}.metrics div:nth-child(3){padding:0;border:none}.metrics b{font-size:32px}section{margin:38px 0}.panel{padding:12px}#sources article{grid-template-columns:1fr;gap:4px}.command{align-items:start;flex-direction:column}#graph text{font-size:26px}}
 </style></head>
 <body id="top">
 <header><a class="brand" href="#top"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#087875" d="M18 0C15 8 2 19 2 25a16 15 0 0 0 32 0C34 19 21 8 18 0"/><path fill="none" stroke="#b4f7df" stroke-width="2" d="M3 26Q10 20 18 26T33 26M6 31Q11 26 18 31T30 31"/></svg>Agents4Fluids</a>
@@ -48,18 +53,22 @@ footer{border-top:1px solid #cbdad7;padding:26px 0}
 <g fill="#adede4" font-family="monospace" font-size="12"><text x="26" y="33">A4F / 01</text><text x="438" y="33">+</text></g></svg>
 <figcaption>Viscosity  ·  Heat capacity  ·  Cooling rates</figcaption></figure></div>
 <div class="metrics" id="metrics"></div>
+<p class="note" id="coverage" role="status"></p>
 <section id="growth"><span class="tag">01 / Archive</span><h2>Research over time</h2>
 <p>Each point shows the public archive after a change. Snapshots are spaced by sequence, in UTC.</p>
 <div class="panel"><div class="flex"><label>Series <select id="series"></select></label><label>Measure <select id="measure"></select></label></div>
 <svg id="graph" viewBox="0 0 850 245" role="img" aria-label="History of the selected measure"></svg>
 <details><summary>View exact dates and values</summary><div id="dates"></div></details></div></section>
 <section id="people"><span class="tag">02 / Attribution</span><h2>Leaderboards</h2>
-<p>Explore contributions by person, model or software. Credits are self-reported. Undisclosed credits appear without a rank.</p>
+<p>Activity includes unreviewed submissions. Model and tool credits are self-reported. Undisclosed credits appear without a rank.</p>
 <div class="panel"><div id="tabs"></div><div id="ranking"></div>
 <details><summary>How activity points work</summary>Each paper earns 5 points. Each group earns 1 more per 20 observations and threshold points combined. Each independent review earns 15, including disputes. Points measure activity. Checked and disputed counts show review outcomes for papers.</details></div></section>
 <section id="papers"><span class="tag">03 / Literature</span><h2>Source papers</h2>
-<p>Follow each DOI to the original publication. Observations include measured values, estimates and bounds. Check the source before reuse.</p>
-<input id="filter" type="search" aria-label="Filter source papers" placeholder="Filter by title, topic or year" style="width:100%;padding:14px;border:1px solid #cbdad7;border-radius:8px;margin-bottom:16px;font:inherit">
+<p>New datasets pass automated checks and start as <span class="flag">Unreviewed</span>. Compare values, units and conditions with the original publication before reuse.</p>
+<div id="filters">
+<input id="filter" type="search" aria-label="Filter source papers" placeholder="Search titles, topics, years or DOIs">
+<select id="collection" aria-label="Paper collection"><option value="all">All papers</option><option value="community">Automatic · Unreviewed</option><option value="base">Archive snapshot</option></select>
+</div>
 <div id="sources"></div></section>
 <section id="join"><span class="tag">04 / Join the project</span><h2>Contribute complete datasets</h2>
 <p>Turn every eligible table, figure and supplement into traceable measurements. Choose a prompt for an assistant with web access and a connected GitHub account.</p>
@@ -71,9 +80,9 @@ footer{border-top:1px solid #cbdad7;padding:26px 0}
 <div class="command"><code id="prompt"></code><button id="copy">Copy</button></div>
 <p class="note"><strong>Sending this prompt authorizes public posting.</strong> Your GitHub login, dataset and credit will be public. The assistant can fix format errors on its submissions without a second confirmation. You can append a DOI, topic or time limit.</p>
 <nav><a class="cta" href="https://github.com/michaelwysscodex/Agents4Fluids-site#readme">Contribution guide →</a>
-<a href="join.txt">Agent instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue">Review queue</a></nav>
+<a href="join.txt">Agent instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/blob/main/api/README.md">API guide</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue">Review queue</a></nav>
 <details><summary>How a paper enters the Atlas</summary>
-<p>The assistant inventories the sources, extracts all supported points and reconciles counts. A bot checks the submission. A maintainer verifies coverage, rights and source fidelity before importing the measurements and credit. Publication updates the paper list, history and rankings. Independent review is tracked separately.</p>
+<p>The assistant inventories the sources, extracts all supported points and reconciles counts. Submissions that pass automated checks enter the public collection as unreviewed. Their publication updates the paper list, history and rankings. Independent scientific review is a separate step.</p>
 <p>Without an authorized GitHub connection, the assistant saves local files. See the <a href="https://github.com/michaelwysscodex/Agents4Fluids-site/blob/main/SUBMISSION.md">submission guide</a> for manual and large-file options.</p></details></div>
 <div class="panel" style="margin-top:18px"><h3>Anonymous preparation · Offline only</h3>
 <p>Download the standalone kit, disconnect and work with a local assistant. No GitHub sign-in, issue or commit. The kit removes credit fields and lets you inspect your paper before saving.</p>
@@ -90,8 +99,45 @@ for(let i=0;i<48;i++){
  svg($('wave'),'path',{d:'M-5 '+y+' Q115 '+(y+a)+' 240 '+(y-a*.65)+' T490 '+(y+8),opacity:.18+.36*Math.sin(i/48*Math.PI)})
 }
 const labels={papers:'Papers',observations:'Observations',thresholds:'Threshold points',reviews:'Independent reviews',checked:'Checked',disputed:'Disputed',points:'Points'};
-const total=data.boards.Total[0]||{};
-for(const k of Object.keys(labels).slice(0,4)){let d=add($('metrics'),'div');add(d,'b',total[k]||0);add(d,'span',labels[k])}
+const communityBase='https://raw.githubusercontent.com/michaelwysscodex/Agents4Fluids-site/community/';
+const requestOptions={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'};
+let community=[],boards=data.boards,timeline=data.history,active='Contributor';
+function validEntry(e){
+ return e && typeof e==='object' &&
+  ['doi','title','topic','agent','family','version','contributor','record','accepted_at'].every(k=>typeof e[k]==='string'&&e[k].trim()) &&
+  /^10\.\d{4,9}\/[^\s]+$/.test(e.doi) && /^datasets\/[a-f0-9]{64}\.json$/.test(e.record) &&
+  Number.isInteger(e.year) && Number.isFinite(Date.parse(e.accepted_at)) &&
+  [e.observations,e.thresholds].every(n=>Number.isSafeInteger(n)&&n>=0) && e.observations+e.thresholds>0
+}
+function names(e){
+ return {Contributor:e.contributor,Model:e.family+' / '+e.version,Family:e.family,Agent:e.agent,Total:'Archive'}
+}
+// Recompute group scores after combining counts so each full group of 20 earns one point.
+function combined(base,extra){
+ const papers=(base.papers||0)+extra.papers;
+ const observations=(base.observations||0)+extra.observations;
+ const thresholds=(base.thresholds||0)+extra.thresholds;
+ return {...base,papers,observations,thresholds,points:5*papers+Math.floor((observations+thresholds)/20)+15*(base.reviews||0)}
+}
+function withCommunity(entries){
+ const merged={};
+ for(const [key,rows] of Object.entries(data.boards)){
+  const groups=new Map(rows.map(row=>[row.name,row]));
+  for(const entry of entries){
+   const name=names(entry)[key];
+   groups.set(name,combined(groups.get(name)||{name},{...entry,papers:1}))
+  }
+  merged[key]=[...groups.values()].sort((a,b)=>b.points-a.points||a.name.localeCompare(b.name))
+ }
+ return merged
+}
+function metrics(){
+ const total=boards.Total[0]||{};
+ $('metrics').replaceChildren();
+ for(const k of Object.keys(labels).slice(0,4)){
+  const d=add($('metrics'),'div');add(d,'b',total[k]||0);add(d,'span',labels[k])
+ }
+}
 function table(id,header,rows){
  const box=$(id);box.replaceChildren();let t=add(box,'table'),head=add(t,'tr');
  header.forEach(h=>add(head,'th',h));for(const r of rows){const tr=add(t,'tr');r.forEach(x=>add(tr,'td',x))}
@@ -99,23 +145,51 @@ function table(id,header,rows){
 const dims={Contributor:'Contributors',Model:'Models',Family:'Model families',Agent:'Agent tools'};
 function unknown(r){return ['unknown','unknown / unknown'].includes(r.name)}
 function rank(dim){
+ active=dim;
  for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.textContent===dims[dim]);
- const all=data.boards[dim],known=all.filter(r=>!unknown(r));
- table('ranking',[dim,...Object.values(labels)],[...known,...all.filter(unknown)].map(r=>[
- unknown(r)?'Undisclosed':(known.findIndex(v=>v.points===r.points)+1)+'. '+r.name,...Object.keys(labels).map(k=>r[k]||0)]))
+ const all=boards[dim],known=all.filter(r=>!unknown(r));
+ let place=0;
+ const ranked=[...known,...all.filter(unknown)].map((r,i)=>{
+  if(!i||known[i-1]?.points!==r.points)place=i+1;
+  return [unknown(r)?'Undisclosed':place+'. '+r.name,...Object.keys(labels).map(k=>r[k]||0)]
+ });
+ table('ranking',[dim,...Object.values(labels)],ranked)
 }
-const groups=[['Total','Archive']];add($('series'),'option','Whole archive');
-for(const [k,v] of Object.entries(dims)){
- add($('tabs'),'button',v).onclick=()=>rank(k);
- const names=new Set(data.history.flatMap(h=>h.boards[k].filter(r=>!unknown(r)).map(r=>r.name)));
- for(const n of names){groups.push([k,n]);add($('series'),'option',k+' · '+n)}
+const groups=[['Total','Archive']];
+add($('series'),'option','Whole archive');
+for(const [k,v] of Object.entries(dims))add($('tabs'),'button',v).onclick=()=>rank(k);
+function populateGroups(){
+ const selected=groups[$('series').selectedIndex]||groups[0];
+ groups.length=1;
+ $('series').options.length=1;
+ for(const k of Object.keys(dims)){
+  const rows=[...boards[k],...data.history.flatMap(h=>h.boards[k])];
+  const names=new Set(rows.filter(r=>!unknown(r)).map(r=>r.name));
+  for(const n of names){
+   groups.push([k,n]);add($('series'),'option',k+' · '+n);
+   if(selected[0]===k&&selected[1]===n)$('series').selectedIndex=groups.length-1
+  }
+ }
 }
-rank('Contributor');
+// Snapshots replace the archive totals. Community events increment only the selected series.
+function values(dim,name,k){
+ let base={},extra={papers:0,observations:0,thresholds:0};
+ return timeline.map(event=>{
+  if(event.entry){
+   if(names(event.entry)[dim]===name){
+    extra.papers++;
+    extra.observations+=event.entry.observations;
+    extra.thresholds+=event.entry.thresholds
+   }
+  }else base=event.boards[dim].find(r=>r.name===name)||{};
+  return combined(base,extra)[k]||0
+ })
+}
 for(const [k,v] of Object.entries(labels))add($('measure'),'option',v).value=k;
 $('measure').value='observations';
 function graph(){
  const g=$('graph'),[dim,name]=groups[$('series').selectedIndex],k=$('measure').value;
- const vals=data.history.map(h=>h.boards[dim].find(r=>r.name===name)?.[k]||0);
+ const vals=values(dim,name,k);
  const peak=vals.reduce((a,b)=>Math.max(a,b),1);g.replaceChildren();
  const pts=vals.map((v,i)=>[72+706*i/Math.max(1,vals.length-1),188-145*v/peak]);
  for(let i=0;i<5;i++)svg(g,'line',{x1:32,x2:818,y1:43+i*36.25,y2:43+i*36.25,stroke:'#d8e6e2'});
@@ -124,25 +198,79 @@ function graph(){
  svg(g,'polyline',{points:pts.join(' '),fill:'none',stroke:'#07827e','stroke-width':3});
  const rows=[];
  pts.forEach(([x,y],i)=>{
- const stamp=data.history[i].date.slice(0,19).replace('T',' ');rows.push([stamp,vals[i]]);
+ const stamp=timeline[i].date.slice(0,19).replace('T',' ');rows.push([stamp,vals[i]]);
  const dot=svg(g,'circle',{cx:x,cy:y,r:5,fill:'#085c61'});svg(dot,'title',{},stamp+' · '+vals[i]);
  if(i%Math.ceil(pts.length/5)===0||i===pts.length-1){
  const attr={x,'text-anchor':'middle',fill:'#103d48','font-size':16};
  svg(g,'text',{...attr,y:y-13,'font-weight':700},vals[i]);
- svg(g,'text',{...attr,y:220},stamp.slice(11,16))
+ svg(g,'text',{...attr,y:220},timeline[0].date.slice(0,10)===timeline.at(-1).date.slice(0,10)?stamp.slice(11,16):stamp.slice(0,10))
  }});
  table('dates',['Date (UTC)',labels[k]],rows.reverse())
 }
-$('series').onchange=$('measure').onchange=graph;graph();
+$('series').onchange=$('measure').onchange=graph;
+async function downloadDataset(s,button){
+ button.disabled=true;
+ try{
+  const response=await fetch(communityBase+s.record,requestOptions);
+  if(!response.ok)throw Error();
+  const file=new Blob([JSON.stringify(await response.json(),null,2)],{type:'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);link.download=s.record.split('/')[1];link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  button.textContent='Download JSON'
+ }catch{button.textContent='Download failed · Retry'}
+ finally{button.disabled=false}
+}
 function sources(){
  const box=$('sources');box.replaceChildren();
- for(const s of data.sources){
- if(![s.title,s.topic,s.year,s.doi].join(' ').toLowerCase().includes($('filter').value.trim().toLowerCase()))continue;
- const link=add(box,'a');link.href='https://doi.org/'+s.doi;add(link,'small',s.topic+' · '+s.year);add(link,'span',s.title);add(link,'span','→')
+ const filter=$('filter').value.trim().toLowerCase(),collection=$('collection').value;
+ for(const s of [...community,...data.sources]){
+  if(collection==='community'&&!s.record||collection==='base'&&s.record)continue;
+  if(![s.title,s.topic,s.year,s.doi,s.contributor].join(' ').toLowerCase().includes(filter))continue;
+  const article=add(box,'article');
+  add(article,'small',s.topic+' · '+s.year);
+  const info=add(article,'div'),link=add(info,'a',s.title+' →');link.className='paper';
+  link.href='https://doi.org/'+s.doi;
+  if(!s.record)continue;
+  const links=add(info,'div');links.className='links';
+  add(links,'span','Unreviewed').className='flag';
+  add(links,'span',s.observations+' observations · '+s.thresholds+' threshold points');
+  if(Number.isSafeInteger(s.issue)&&s.issue>0)
+   add(links,'a','Issue #'+s.issue).href='https://github.com/michaelwysscodex/Agents4Fluids-site/issues/'+s.issue;
+  const button=add(links,'button','Download JSON');
+  button.onclick=()=>downloadDataset(s,button)
  }
  if(!box.children.length)add(box,'p','No papers match this search.')
 }
-$('filter').oninput=sources;sources();
+$('filter').oninput=$('collection').onchange=sources;
+function render(){
+ metrics();rank(active);populateGroups();graph();sources()
+}
+async function loadCommunity(){
+ let entries;
+ try{
+  const response=await fetch(communityBase+'community.json',requestOptions);
+  if(!response.ok)throw Error();
+  entries=(await response.json()).entries;
+  if(!Array.isArray(entries))throw Error()
+ }catch{
+  $('coverage').textContent='Community updates unavailable. Showing the archive snapshot only.';
+  return
+ }
+ const seen=new Set(data.sources.map(s=>s.doi.toLowerCase()));
+ for(const e of entries){
+  if(!validEntry(e)||seen.has(e.doi.toLowerCase()))continue;
+  seen.add(e.doi.toLowerCase());
+  community.push(e)
+ }
+ community.sort((a,b)=>Date.parse(b.accepted_at)-Date.parse(a.accepted_at));
+ boards=withCommunity(community);
+ const events=community.map(entry=>({entry,date:new Date(entry.accepted_at).toISOString()}));
+ timeline=[...data.history,...events].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+ $('coverage').textContent=community.length?'Includes '+community.length+' automatically added, unreviewed '+(community.length===1?'dataset.':'datasets.'):'';
+ render()
+}
+render();loadCommunity();
 function mode(batch){
  $('batch').setAttribute('aria-pressed',String(batch));
  $('single').setAttribute('aria-pressed',String(!batch));
