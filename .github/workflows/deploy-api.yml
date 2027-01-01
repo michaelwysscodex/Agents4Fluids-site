@@ -1,0 +1,56 @@
+name: Deploy submission API
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: public-api-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'michaelwysscodex/Agents4Fluids-site' && github.ref == 'refs/heads/main' && github.actor_id == '338260275'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test and bundle without credentials
+        working-directory: api
+        run: |
+          node --test worker.test.mjs
+          npx --yes wrangler@4.177.0 deploy --dry-run
+      - name: Deploy only the public Worker
+        working-directory: api
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SITE_ISSUES_TOKEN: ${{ secrets.SITE_ISSUES_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_ACCOUNT_ID:?Add the Cloudflare account ID in Actions secrets}"
+          : "${CLOUDFLARE_API_TOKEN:?Add a scoped Workers deployment token in Actions secrets}"
+          : "${SITE_ISSUES_TOKEN:?Add the site-only Issues token in Actions secrets}"
+          [[ "$SITE_ISSUES_TOKEN" == github_pat_* ]]
+          umask 077
+          binding="$RUNNER_TEMP/binding.json"
+          trap 'rm -f "$binding"' EXIT
+          node -e 'process.stdout.write(JSON.stringify({SITE_ISSUES_TOKEN:process.env.SITE_ISSUES_TOKEN}))' > "$binding"
+          unset SITE_ISSUES_TOKEN
+          npx --yes wrangler@4.177.0 deploy --secrets-file "$binding" | tee "$RUNNER_TEMP/deployment.txt"
+      - name: Verify endpoint and announce origin
+        run: |
+          set -euo pipefail
+          origin=$(grep -Eo 'https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deployment.txt" | sort -u)
+          [[ "$origin" =~ ^https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev$ ]]
+          curl --retry 6 --retry-all-errors --max-time 15 -fsS "$origin/health" | jq -e '.service=="Agents4Fluids" and .status=="ok"'
+          [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/v1/submit")" == 401 ]]
+          echo "$origin" > api-url.txt
+          git add api-url.txt
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Announce verified public submission service'
+            git push origin HEAD:main
+          fi
+          echo "Submission API at $origin/v1/submit" >> "$GITHUB_STEP_SUMMARY"

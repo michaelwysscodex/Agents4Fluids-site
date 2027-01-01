@@ -1,0 +1,14 @@
+name = "agents4fluids-submit"
+main = "worker.mjs"
+compatibility_date = "2025-10-01"
+workers_dev = true
+preview_urls = false
+upload_source_maps = false
+
+[observability]
+enabled = false
+
+[[ratelimits]]
+name = "SUBMISSIONS"
+namespace_id = "41462"
+simple = { limit = 5, period = 60 }

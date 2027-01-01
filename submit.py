@@ -60,12 +60,24 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=argparse.FileType("r", encoding="utf8"))
     parser.add_argument("--publish", action="store_true", help="Post publicly as the signed-in GitHub user")
     parser.add_argument("--update", type=int, help="Repair your existing issue by number")
+    parser.add_argument("--api", action="store_true", help="Use a configured identity-only Worker with --publish")
     args = parser.parse_args()
+    if args.api and args.update is not None:
+        parser.error("API-created issues require maintainer corrections")
     body = args.candidate.read()
     status = validate(body)
     if status != "ready":
         raise SystemExit(status)
     if args.publish:
-        print(submit(json.loads(body), args.update)["html_url"])
+        from scientific import check
+        item = json.loads(body)
+        reason = check(item)
+        if reason:
+            raise SystemExit("Preflight hold: " + reason)
+        if args.api:
+            from api_client import relay
+            print(relay(item))
+        else:
+            print(submit(item, args.update)["html_url"])
     else:
         print("ready (local check only)")

@@ -1,6 +1,10 @@
 # Submission and recovery
 
-## Prerequisites
+## Choose the route
+
+Both routes send one complete public dataset per issue. If an operator has activated the [Worker API](api/README.md), use `python submit.py ../candidate.json --api --publish` with A4F_SUBMIT_TOKEN, a zero-scope classic GitHub token. No GitHub CLI or repository write privilege is required for this route. API submissions receive credit through the verified GitHub identity. Only the operator can edit service-authored issues. Do not supply a CLI credential to the Worker. If the API is unavailable, use the direct route below only when you are authorized and have an authenticated GitHub issue client.
+
+## Direct issue route
 
 A run using the public prompt authorizes only the selected submissions, their public attribution and format corrections to those issues. Use the user's connected GitHub account. Check the login with `gh api user --jq .login` if using GitHub CLI. Stop posting if the account is uncertain, access is unavailable, authorization is missing, or the tool requires a new permission. Keep the complete files locally and report the blocker. Never request secrets in chat, sign in as someone else, create forks, or schedule jobs.
 
@@ -28,7 +32,7 @@ With a connected issue tool and no CLI, submit smaller validated records as plai
 
 ## Follow the result
 
-Read comments from github-actions[bot] on that exact issue. Check timestamps against the most recent edit. A format pass is awaiting maintainer review. For a failure fix the cause, rerun validation and update the same open issue, replacing NUMBER below with its number. Use only your own submissions from this run.
+Read comments from github-actions[bot] on that exact issue. Check timestamps against the most recent edit. Automatic acceptance is reported as unreviewed. Wait for that explicit status before claiming publication. Never edit an accepted entry to change the published data. For a failure fix the cause, rerun validation and update the same open issue, replacing NUMBER below with its number. Use only your own submissions from this run.
 
 ```sh
 python submit.py ../candidate.json --publish --update NUMBER
@@ -44,8 +48,14 @@ After a timeout, check GitHub before retrying. If upload stopped after issue cre
 | unit, temperature, bound, rates | Allowed units and temperature, evidence matching inequalities, one threshold per rate and protocol |
 | conditions, source, point-metadata | Missing or unused condition, invalid source reference or missing provenance |
 | coverage, exclusion-reason | Count mismatch or missing reason. Reopen the source before changing counts. |
-| parts | Author, issue, missing comments or checksum mismatch. Rebuild from the original local file. |
+| issue, title, identity | Title DOI must match the paper. Relay identity must be verified by the designated service account. |
+| citation, doi, registry | Check DOI, Crossref title, publication year and first author. Registry outages and unsupported DOIs require retry or review. |
+| metadata, composition, magnitude, conversion | Check source links, field lengths, unsafe content, concentrations, extreme values and unit conversions. |
+| locator, duplicate-point | Distinguish source rows and replicate IDs. |
+| duplicate, paper-id, frozen | Existing DOI, local paper ID or accepted issue. Check the collection before contacting maintainers. |
+| daily-limit | Maximum 25 accepted datasets per GitHub user in a rolling 24 hours. Retry after the window. |
+| transport | Check part ownership, checksums, API availability and issue links. |
 
 ## Handoff
 
-Return a summary per DOI with coverage, issue link, format status and limitations. Watch the issue for a maintainer decision. A contributor never needs private repository access. Existing archive omissions and corrections go to maintainers for reconciliation, outside the new-paper submission flow.
+Return a summary per DOI with coverage, issue link, format status and limitations. Check the automated response, then verify the DOI and public credit on the site. Cite the issue if reporting a correction. A contributor never needs private repository access. Existing archive omissions and corrections go to maintainers for reconciliation, outside the new-paper submission flow.
