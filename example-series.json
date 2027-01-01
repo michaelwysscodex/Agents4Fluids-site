@@ -1,0 +1,46 @@
+{
+  "paper": {
+    "id": "example2021",
+    "doi": "10.0000/fictional-series",
+    "title": "Fictional example only",
+    "authors": "Example",
+    "year": 2021,
+    "rights": "Example only",
+    "observations": [],
+    "series": [
+      {
+        "id": "demo",
+        "protocol": {
+          "solute_ratio": "Fictional A:B, 2:1 by mass",
+          "solvent": "water",
+          "endpoint": "ice mass fraction at most 0.002 at end of cooling",
+          "volume": "10 uL",
+          "container": "sealed pan",
+          "thermal_history": "linear cooling from 20 to -100 C, no warming",
+          "method": "simulated calorimetry"
+        },
+        "thresholds": [
+          {
+            "rate_C_min": 1,
+            "wt_pct": 50,
+            "locator": "synthetic point A",
+            "evidence": "reported",
+            "uncertainty": "synthetic"
+          },
+          {
+            "rate_C_min": 10,
+            "wt_pct": 35,
+            "locator": "synthetic point B",
+            "evidence": "reported",
+            "uncertainty": "synthetic"
+          }
+        ]
+      }
+    ]
+  },
+  "credit": {
+    "agent": "unknown",
+    "family": "unknown",
+    "version": "unknown"
+  }
+}

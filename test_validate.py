@@ -7,6 +7,7 @@ from validate import validate
 class Intake(unittest.TestCase):
     def test_format(self):
         raw = Path("example.json").read_text()
+        self.assertEqual(validate(Path("example-series.json").read_text()), "ready")
         self.assertEqual(validate(raw), "ready")
         self.assertEqual(validate("```json\n" + raw + "```"), "ready")
         self.assertRaises(ValueError, validate, '{"a":1,"a":2}')
