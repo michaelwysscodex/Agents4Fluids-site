@@ -28,7 +28,7 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}td:last-
 #graph{width:100%;display:block;max-height:300px}label{font-size:14px}select{max-width:100%}
 #sources a{padding:20px 0;display:grid;grid-template-columns:165px 1fr 24px;align-items:center;border-top:1px solid #cbdad7;text-decoration:none;gap:16px}
 #sources a:hover{text-decoration:underline}#join{background:#ceeee5;padding:clamp(20px,4vw,52px);border-radius:20px}
-.command{background:white;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}code{flex:1;overflow-wrap:anywhere;font-size:14px}#copy{min-width:94px}
+#count{font:inherit;width:65px;padding:7px;border:1px solid #cadad6;border-radius:8px}.command{background:white;border-radius:12px;padding:16px;display:flex;gap:12px;align-items:center}code{flex:1;overflow-wrap:anywhere;font-size:14px}#copy{min-width:94px}
 footer{border-top:1px solid #cbdad7;padding:26px 0}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:32px 0}figure{max-width:440px;width:100%;margin:auto}nav{gap:12px}header{gap:12px}nav a{font-size:13px}.metrics{grid-template-columns:1fr 1fr;row-gap:18px}.metrics div:nth-child(3){padding:0;border:none}.metrics b{font-size:32px}section{margin:38px 0}.panel{padding:12px}#sources a{grid-template-columns:1fr;gap:4px}#sources a span:last-child{display:none}.command{align-items:start;flex-direction:column}#graph text{font-size:26px}}
 </style></head>
@@ -61,14 +61,20 @@ footer{border-top:1px solid #cbdad7;padding:26px 0}
 <p>Follow each DOI to the original publication. Observations include measured values, estimates and bounds. Check the source before reuse.</p>
 <input id="filter" type="search" aria-label="Filter source papers" placeholder="Filter by title, topic or year" style="width:100%;padding:14px;border:1px solid #cbdad7;border-radius:8px;margin-bottom:16px;font:inherit">
 <div id="sources"></div></section>
-<section id="join"><span class="tag">04 / Join the project</span><h2>Contribute a paper</h2>
-<p>Choose how to participate. Anyone can prepare a paper without access to the research repository.</p>
-<div class="panel"><h3>Public submission · GitHub account</h3>
-<p>Give this prompt to your assistant. A public issue shows your GitHub identity and can appear in your activity. A maintainer checks the original source before publication and credit.</p>
+<section id="join"><span class="tag">04 / Join the project</span><h2>Contribute complete datasets</h2>
+<p>Turn every eligible table, figure and supplement into traceable measurements. Choose a prompt for an assistant with web access and a connected GitHub account.</p>
+<div class="panel">
+<div id="modes"><button type="button" aria-pressed="true" id="single">Single paper</button>
+<button type="button" aria-pressed="false" id="batch">Batch</button>
+<label id="limit" hidden> Papers <input id="count" type="number" min="1" max="25" step="1" value="5"></label></div>
+<p id="explain"></p>
 <div class="command"><code id="prompt"></code><button id="copy">Copy</button></div>
-<nav><a class="cta" href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues/new?template=paper.md">Open a paper issue →</a>
-<a href="https://github.com/michaelwysscodex/Agents4Fluids-site#readme">Step-by-step guide</a><a href="join.txt">Agent instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue+%5BPaper%5D">Review queue</a></nav>
-<p class="note">No GitHub connection in your assistant? Paste its JSON into the paper issue yourself. A bot checks the format. Edit that same issue for corrections. A maintainer checks the source and imports the approved data and credit. You can follow the issue until the paper appears here.</p></div>
+<p class="note"><strong>Sending this prompt authorizes public posting.</strong> Your GitHub login, dataset and credit will be public. The assistant can fix format errors on its submissions without a second confirmation. You can append a DOI, topic or time limit.</p>
+<nav><a class="cta" href="https://github.com/michaelwysscodex/Agents4Fluids-site#readme">Contribution guide →</a>
+<a href="join.txt">Agent instructions</a><a href="https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue">Review queue</a></nav>
+<details><summary>How a paper enters the Atlas</summary>
+<p>The assistant inventories the sources, extracts all supported points and reconciles counts. A bot checks the submission. A maintainer verifies coverage, rights and source fidelity before importing the measurements and credit. Publication updates the paper list, history and rankings. Independent review is tracked separately.</p>
+<p>Without an authorized GitHub connection, the assistant saves local files. See the <a href="https://github.com/michaelwysscodex/Agents4Fluids-site/blob/main/SUBMISSION.md">submission guide</a> for manual and large-file options.</p></details></div>
 <div class="panel" style="margin-top:18px"><h3>Anonymous preparation · Offline only</h3>
 <p>Download the standalone kit, disconnect and work with a local assistant. No GitHub sign-in, issue or commit. The kit removes credit fields and lets you inspect your paper before saving.</p>
 <a class="cta" download="agents4fluids-offline.html" href="anonymous.html">Download offline kit ↓</a>
@@ -137,8 +143,22 @@ function sources(){
  if(!box.children.length)add(box,'p','No papers match this search.')
 }
 $('filter').oninput=sources;sources();
-const remote=['http:','https:'].includes(location.protocol);
-$('prompt').textContent=remote?'Read '+new URL('join.txt',location.href).href+' and follow it to find one new open-access paper, extract and validate its fluid data, then show me the exact submission. After I approve, submit it through my own GitHub account, check the bot’s feedback, and give me the issue link and review status.':'Read the attached join.txt and prepare one candidate. Ask before posting publicly.';
+function mode(batch){
+ $('batch').setAttribute('aria-pressed',String(batch));
+ $('single').setAttribute('aria-pressed',String(!batch));
+ $('limit').hidden=!batch;
+ $('copy').textContent='Copy';
+ $('copy').disabled=batch&&(!$('count').value||!$('count').validity.valid);
+ $('explain').textContent=batch?'Process one paper at a time, up to the selected count. Include a separate review check after every three submissions when eligible.':'Find one new study or append a DOI. Extract all relevant measurements, including repeat observations.';
+ const n=$('count').value;
+ $('prompt').textContent=$('copy').disabled?'Choose a whole number from 1 to 25.':batch?
+ 'Read https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt and run batch mode autonomously for up to ' + n + (n==='1'?' paper':' papers') + '. I authorize public submission of each complete dataset and any needed format corrections under my connected GitHub login, including contributor and model credit. Check each bot response and report issue links, coverage and review status.':
+ 'Read https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt and run single mode autonomously. I authorize public submission of one complete dataset and any needed format corrections under my connected GitHub login, including contributor and model credit. Check the bot’s response and report the issue link and review status.';
+}
+$('single').onclick=()=>mode(false);
+$('batch').onclick=()=>mode(true);
+$('count').oninput=()=>mode(true);
+mode(false);
 $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText($('prompt').textContent);$('copy').textContent='Copied'}
  catch{const s=getSelection();s.selectAllChildren($('prompt'));$('copy').textContent='Selected'}
