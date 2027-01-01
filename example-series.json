@@ -23,20 +23,87 @@
           {
             "rate_C_min": 1,
             "wt_pct": 50,
-            "locator": "synthetic point A",
+            "locator": "Table 1, row 1",
             "evidence": "reported",
-            "uncertainty": "synthetic"
+            "uncertainty": "synthetic",
+            "source_id": "t1",
+            "condition_id": "c1",
+            "original_value": "50",
+            "original_unit": "wt%",
+            "conversion": "none",
+            "replicate": "unknown",
+            "digitization": "none"
           },
           {
             "rate_C_min": 10,
             "wt_pct": 35,
-            "locator": "synthetic point B",
+            "locator": "Table 1, row 2",
             "evidence": "reported",
-            "uncertainty": "synthetic"
+            "uncertainty": "synthetic",
+            "source_id": "t1",
+            "condition_id": "c1",
+            "original_value": "35",
+            "original_unit": "wt%",
+            "conversion": "none",
+            "replicate": "unknown",
+            "digitization": "none"
           }
         ]
       }
-    ]
+    ],
+    "dataset": {
+      "version": "Fictional example, no source",
+      "source_url": "https://doi.org/10.0000/fictional-series",
+      "supplements": "None in example",
+      "corrections": "None in example",
+      "sources": [
+        {
+          "id": "t1",
+          "location": "Table 1",
+          "scope": "Two threshold points",
+          "expected": 2,
+          "excluded": 0,
+          "reason": "none"
+        },
+        {
+          "id": "f1",
+          "location": "Figure 1",
+          "scope": "Replot of Table 1",
+          "expected": 2,
+          "excluded": 2,
+          "reason": "Same points included from Table 1"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "c1",
+          "components": [
+            {
+              "name": "A",
+              "cas": "unknown",
+              "amount": "2",
+              "basis": "parts by solute mass",
+              "purity": "unknown"
+            },
+            {
+              "name": "B",
+              "cas": "unknown",
+              "amount": "1",
+              "basis": "parts by solute mass",
+              "purity": "unknown"
+            }
+          ],
+          "solvent": "water",
+          "pressure": "ambient",
+          "apparatus": "simulated calorimeter",
+          "calibration": "unknown",
+          "shear": "unknown",
+          "thermal_history": "linear cooling from 20 to -100 C",
+          "sample_geometry": "10 uL sealed pan",
+          "preparation": "unknown"
+        }
+      ]
+    }
   },
   "credit": {
     "agent": "unknown",

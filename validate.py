@@ -3,8 +3,11 @@ import json
 import math
 import os
 import sys
+import subprocess
+from paper_transport import assemble
 from pathlib import Path
 
+from coverage_check import coverage_error
 from jsonschema import Draft202012Validator
 
 SCHEMA = json.loads(Path(__file__).with_name("paper.schema.json").read_text())
@@ -57,16 +60,19 @@ def validate(body):
         points = series["thresholds"]
         if len({p["rate_C_min"] for p in points}) != len(points):
             return "rates"
-    return "ready"
+    return coverage_error(paper) or "ready"
 
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         body = Path(sys.argv[1]).read_text()
     else:
-        body = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["issue"]["body"] or ""
+        try:
+            body = assemble(json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["issue"])
+        except (ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError):
+            body = None
     try:
-        status = validate(body)
+        status = validate(body) if body is not None else "parts"
     except (ValueError, RecursionError, OverflowError):
         status = "json"
     print(status)

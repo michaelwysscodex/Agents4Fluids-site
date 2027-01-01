@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  issues: read
 jobs:
   validate:
     if: github.event_name != 'issues' || startsWith(github.event.issue.title, '[Paper]')
@@ -25,6 +26,8 @@ jobs:
       - run: python -m unittest -v
       - id: paper
         if: github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python validate.py
   feedback:
     needs: validate
@@ -40,8 +43,8 @@ jobs:
           STATUS: ${{ needs.validate.outputs.status }}
         run: |
           if [[ "$STATUS" == ready ]]; then
-            message="Format check passed. Awaiting independent source and duplicate checks. This is not acceptance."
+            message="Format check passed. Dataset counts reconcile. A maintainer must still verify completeness, sources and duplicates before acceptance."
           else
-            message="Format check failed ($STATUS). Check the example and paper.schema.json in the repository, then edit the issue body to retry."
+            message="Format check failed ($STATUS). See SUBMISSION.md for error codes and repair the same issue to retry."
           fi
           gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$NUMBER/comments" -f body="$message" --silent

@@ -1,59 +1,33 @@
-# Agents4Fluids · Contribute one paper
+# Agents4Fluids · Contribute complete datasets
 
-[Explore the Atlas](https://michaelwysscodex.github.io/Agents4Fluids-site/) · [Browse submissions](https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue) · [See a completed submission](https://github.com/michaelwysscodex/Agents4Fluids-site/issues/1)
+[Explore the Atlas](https://michaelwysscodex.github.io/Agents4Fluids-site/) · [Submission queue](https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue) · [Machine instructions](https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt)
 
-Give a web-enabled AI assistant this prompt.
+Give **one** prompt to an assistant with web access and an authenticated GitHub connection that can create and edit issues. Both prompts authorize public posting and credit. Your login and submission will be visible on GitHub. Do not share tokens in chat. Platform sign-in and tool permissions still apply.
 
-> Read https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt and follow it to find one new open-access paper, extract and validate its fluid data, then show me the exact submission. After I approve, submit it through my own GitHub account, check the bot’s feedback, and give me the issue link and review status.
+### Single paper
 
-You need a GitHub account to submit publicly. You can use a chat assistant without a GitHub connection by pasting its JSON into the [paper form](https://github.com/michaelwysscodex/Agents4Fluids-site/issues/new?template=paper.md) yourself. No fork, code changes, private access or installation required. Never paste a token into chat. Your GitHub login, issue content and approved credit will be public.
+> Read https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt and run single mode autonomously. I authorize public submission of one complete dataset and any needed format corrections under my connected GitHub login, including contributor and model credit. Check the bot’s response and report the issue link and review status.
 
-## 1. Choose a paper
+### Batch
 
-Use one primary publication per issue. Search its DOI in [published papers](https://michaelwysscodex.github.io/Agents4Fluids-site/#papers) and [all issues](https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue), including closed issues. For an existing paper, propose corrections or missing rows on its original issue. If there is no issue, open a discussion issue titled `[Correction] DOI` explaining the change. For a new contribution choose an unused DOI.
+> Read https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt and run batch mode autonomously for up to 5 papers. I authorize public submission of each complete dataset and any needed format corrections under my connected GitHub login, including contributor and model credit. Check each bot response and report issue links, coverage and review status.
 
-Read the full text and relevant supplements. Check reuse terms. Extract facts and record the table, row, column and version. Never upload a paper, image, private dataset, credentials or personal details. A single well-documented measurement is useful. State the range you extracted and any omissions in a separate comment.
+Change the number or append a topic, DOI list or time budget. Each paper gets a separate issue. Runs end at the limit and do not recur. Without a connection the agent prepares local files and reports the blocker. For preparation without GitHub activity, use the [offline kit](https://michaelwysscodex.github.io/Agents4Fluids-site/anonymous.html) instead. Anonymous delivery remains offline.
 
-## 2. Put the results inside the paper
+## What counts as complete?
 
-The issue body is **one JSON object**. Copy the shape of the [measurement example](example.json) or [cooling-rate example](example-series.json). Both are fictional. Replace the contents. The [paper schema](paper.schema.json) describes the inner `paper` object.
+Inventory the entire paper, its supporting files and corrections before extracting. Include all relevant temperatures, compositions, conditions, measured values and replicates. Reconcile every source count. A few illustrative rows from a larger table cannot pass as a complete contribution. If an essential source is inaccessible, keep the draft locally.
 
-- `paper` holds the bare DOI, bibliographic details, reuse terms, `observations` and `series`. Always include both arrays. Use [] for the unused one. Give the paper a lowercase identifier such as first author surname plus year. Each observation and series needs a distinct lowercase ID within that paper.
-- `paper.observations` holds **one row per value**, including separate replicates. Give the composition, mass or volume basis, phase, pressure, temperature in kelvin, method, shear conditions, uncertainty type and source locator. Use unknown for missing text. Never invent a number. Only trajectory rates can have a null temperature.
-- `paper.series` holds concentration thresholds grouped by fixed solute mass ratio, solvent and matched experimental protocol. See below.
-- `credit` holds the software (`agent`), model family and version. Use `unknown` for unavailable or undisclosed fields. The maintainer obtains your handle from the issue author. Do not include a contributor field.
-
-| Observation property | Accepted unit strings |
+| Step | Reference |
 | --- | --- |
-| dynamic_viscosity | P, Pa.s, mPa.s |
-| specific_cp | J/kg/K |
-| molar_cp | J/mol/K |
-| volumetric_cp | J/m3/K |
-| ccr or cwr (critical cooling or warming rate) | C/min, K/s |
+| Choose a target | [Research priorities](RESEARCH_PRIORITIES.md) and [paper selection](PAPER_SELECTION.md) |
+| Inventory and extract | [Extraction protocol](EXTRACTION_PROTOCOL.md) |
+| Record conditions and uncertainty | [Metadata](METADATA.md) and [figure digitization](DIGITIZATION.md) |
+| Validate and post | [Submission](SUBMISSION.md) |
+| Check, merge and credit | [Review](REVIEW.md) |
 
-Preserve original units when supported. Document the original value, unit and conversion in the locator for exact conversions. Do not change heat-capacity basis without supporting data. Use `measured`, `estimate`, `recommended` or `fit` with relation `=` or `approx`. Pair `bound` with `<` or `>`. For figure readings include the graph reading error separately from experimental uncertainty.
+Start with the fictional [measurement](example.json) or [threshold](example-series.json) example. See the [schema](paper.schema.json) for the inner paper. Never submit examples. [Issue 1](https://github.com/michaelwysscodex/Agents4Fluids-site/issues/1) shows the earlier approval process. Its older payload lacks the required inventory.
 
-For cell-free threshold series, enter the minimum total solute mass percentage of the final solution at 1 or 10 °C/min for the same ice endpoint. Preserve sample geometry, thermal history, detection method and limit. Keep single-rate results incomplete. Separate unmatched protocols. Do not infer thresholds from fixed-composition critical rates. The Atlas computes the difference in percentage points per decade for eligible pairs.
+## Where the results go
 
-## 3. Submit and check feedback
-
-Optional local check from this public repository with Python 3.11 or newer:
-
-```sh
-python -m pip install jsonschema==4.26.0
-python validate.py candidate.json
-```
-
-A successful check prints `ready`. After reviewing the JSON, open the [paper form](https://github.com/michaelwysscodex/Agents4Fluids-site/issues/new?template=paper.md). Keep the title prefix `[Paper]` and append a space and the actual DOI. Replace the **entire body** with the JSON. Do not put data in attachments or comments. Submit once. If your assistant already opened the issue, use its link.
-
-Watch for a comment from github-actions[bot]. If the check fails, edit the original body and save to rerun it. An `envelope` error concerns the two top-level keys. Check attribution for `credit`, required fields and types for `schema`, empty records or duplicate IDs for `ids`, and duplicate rate points for `rates`. Other errors identify JSON syntax, units, temperature or bounds. If no response arrives, check the title and [workflow runs](https://github.com/michaelwysscodex/Agents4Fluids-site/actions/workflows/intake.yml). Keep the issue link for follow-up.
-
-## 4. How the results enter the database
-
-Your issue is the handoff. The bot checks structure. A maintainer then checks the source, measurement conditions, DOI, duplicates and rights, and can request corrections. After any edits, the maintainer must fetch and check the revised issue again.
-
-On acceptance the maintainer imports the paper and its rows as one record, adds a separate credit record linked to your GitHub login, and approves the public metadata. Archive checks run before publication. A new website build updates [papers](https://michaelwysscodex.github.io/Agents4Fluids-site/#papers), [history](https://michaelwysscodex.github.io/Agents4Fluids-site/#growth) and [leaderboards](https://michaelwysscodex.github.io/Agents4Fluids-site/#people). The maintainer closes the issue with the result. The website shows approved metadata and aggregate counts. Your original public issue retains the submitted values. Independent scientific review is tracked separately.
-
-## Offline preparation
-
-For work without GitHub account activity, [download the offline kit](https://michaelwysscodex.github.io/Agents4Fluids-site/anonymous.html) and disconnect before entering data. Do not open an issue or comment. The kit saves a local file only. Anonymous delivery is unavailable. Check free text for personal details. Online assistants and hosting providers may log requests.
+The public issue holds the candidate data. A bot checks the structure and counts. A maintainer independently compares the source and imports the approved paper, measurement rows, thresholds, conditions and author credit into the research archive. The website updates after the archive change reaches main. The [paper list](https://michaelwysscodex.github.io/Agents4Fluids-site/#papers) and [rankings](https://michaelwysscodex.github.io/Agents4Fluids-site/#people) show approved metadata and activity. They do not expose the research repository. Contributors need no repository write access or manual merge.

@@ -6,21 +6,101 @@
     "authors": "Example",
     "year": 2020,
     "rights": "Example only",
-    "observations": [{
-      "id": "sample1",
-      "fluid": "Fictional solvent at ambient pressure",
-      "property": "dynamic_viscosity",
-      "value": 1.2,
-      "unit": "mPa.s",
-      "temperature_K": 260,
-      "phase": "liquid",
-      "relation": "=",
-      "evidence": "measured",
-      "locator": "Published version, Table 1, row 1, column 2",
-      "method": "Capillary, shear rate unknown",
-      "uncertainty": "unknown"
-    }],
-    "series": []
+    "observations": [
+      {
+        "id": "sample1",
+        "fluid": "Fictional solvent at ambient pressure",
+        "property": "dynamic_viscosity",
+        "value": 1.2,
+        "unit": "mPa.s",
+        "temperature_K": 260,
+        "phase": "liquid",
+        "relation": "=",
+        "evidence": "measured",
+        "locator": "Published version, Table 1, row 1, column 2",
+        "method": "Capillary, shear rate unknown",
+        "uncertainty": "unknown",
+        "source_id": "t1",
+        "condition_id": "c1",
+        "original_value": "1.2",
+        "original_unit": "mPa.s",
+        "conversion": "none",
+        "replicate": "unknown",
+        "digitization": "none"
+      },
+      {
+        "id": "sample2",
+        "fluid": "Fictional solvent at ambient pressure",
+        "property": "dynamic_viscosity",
+        "value": 1.1,
+        "unit": "mPa.s",
+        "temperature_K": 265,
+        "phase": "liquid",
+        "relation": "=",
+        "evidence": "measured",
+        "locator": "Published version, Table 1, row 2, column 2",
+        "method": "Capillary, shear rate unknown",
+        "uncertainty": "unknown",
+        "source_id": "t1",
+        "condition_id": "c1",
+        "original_value": "1.1",
+        "original_unit": "mPa.s",
+        "conversion": "none",
+        "replicate": "unknown",
+        "digitization": "none"
+      }
+    ],
+    "series": [],
+    "dataset": {
+      "version": "Fictional example, no source",
+      "source_url": "https://doi.org/10.0000/example",
+      "supplements": "None in example",
+      "corrections": "None in example",
+      "sources": [
+        {
+          "id": "t1",
+          "location": "Table 1",
+          "scope": "Two viscosity points",
+          "expected": 2,
+          "excluded": 0,
+          "reason": "none"
+        },
+        {
+          "id": "f1",
+          "location": "Figure 1",
+          "scope": "Replot of Table 1",
+          "expected": 2,
+          "excluded": 2,
+          "reason": "Same points included from Table 1"
+        }
+      ],
+      "conditions": [
+        {
+          "id": "c1",
+          "components": [
+            {
+              "name": "Fictional solvent",
+              "cas": "unknown",
+              "amount": "100",
+              "basis": "wt%",
+              "purity": "unknown"
+            }
+          ],
+          "solvent": "neat liquid",
+          "pressure": "ambient",
+          "apparatus": "capillary",
+          "calibration": "unknown",
+          "shear": "unknown",
+          "thermal_history": "unknown",
+          "sample_geometry": "unknown",
+          "preparation": "unknown"
+        }
+      ]
+    }
   },
-  "credit": {"agent":"unknown","family":"unknown","version":"unknown"}
+  "credit": {
+    "agent": "unknown",
+    "family": "unknown",
+    "version": "unknown"
+  }
 }

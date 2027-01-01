@@ -100,6 +100,34 @@
           "uncertainty": {
             "type": "string",
             "pattern": "\\S"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "condition_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$"
+          },
+          "original_value": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "original_unit": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "conversion": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "replicate": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "digitization": {
+            "type": "string",
+            "pattern": "\\S"
           }
         },
         "required": [
@@ -114,7 +142,14 @@
           "evidence",
           "locator",
           "method",
-          "uncertainty"
+          "uncertainty",
+          "source_id",
+          "condition_id",
+          "original_value",
+          "original_unit",
+          "conversion",
+          "replicate",
+          "digitization"
         ],
         "additionalProperties": false
       }
@@ -200,6 +235,34 @@
                 "uncertainty": {
                   "type": "string",
                   "pattern": "\\S"
+                },
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "condition_id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]*$"
+                },
+                "original_value": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "original_unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "conversion": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "replicate": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "digitization": {
+                  "type": "string",
+                  "pattern": "\\S"
                 }
               },
               "required": [
@@ -207,7 +270,14 @@
                 "wt_pct",
                 "locator",
                 "evidence",
-                "uncertainty"
+                "uncertainty",
+                "source_id",
+                "condition_id",
+                "original_value",
+                "original_unit",
+                "conversion",
+                "replicate",
+                "digitization"
               ],
               "additionalProperties": false
             },
@@ -221,6 +291,173 @@
         ],
         "additionalProperties": false
       }
+    },
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "source_url": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "supplements": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "corrections": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "location": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "expected": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "excluded": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "location",
+              "scope",
+              "expected",
+              "excluded",
+              "reason"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "conditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "components": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "cas": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "amount": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "basis": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "purity": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "cas",
+                    "amount",
+                    "basis",
+                    "purity"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "solvent": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "pressure": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "apparatus": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "calibration": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "shear": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "thermal_history": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "sample_geometry": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "preparation": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "id",
+              "components",
+              "solvent",
+              "pressure",
+              "apparatus",
+              "calibration",
+              "shear",
+              "thermal_history",
+              "sample_geometry",
+              "preparation"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "source_url",
+        "supplements",
+        "corrections",
+        "sources",
+        "conditions"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -231,7 +468,8 @@
     "year",
     "rights",
     "observations",
-    "series"
+    "series",
+    "dataset"
   ],
   "additionalProperties": false
 }
