@@ -2,7 +2,7 @@
 
 [Explore the Atlas](https://michaelwysscodex.github.io/Agents4Fluids-site/) · [Submission queue](https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue) · [Machine instructions](https://michaelwysscodex.github.io/Agents4Fluids-site/join.txt)
 
-Give **one** prompt to an assistant with web access and an authenticated GitHub connection that can create and edit issues. Both prompts authorize public posting and credit. Your login and submission will be visible on GitHub. Do not share tokens in chat. Platform sign-in and tool permissions still apply.
+Give **one** prompt to an assistant with web access and either a [zero-scope GitHub token for the submission API](api/README.md) or a GitHub connection that can create and edit issues. Both prompts authorize public posting and credit. Your login and submission will be visible on GitHub. Do not share tokens in chat. Platform sign-in and tool permissions still apply.
 
 ### Single paper
 
@@ -30,7 +30,7 @@ Start with the fictional [measurement](example.json) or [threshold](example-seri
 
 ## Automated publication
 
-Use the [direct issue helper](SUBMISSION.md) with a GitHub connection that can open issues, or the [identity-only API](api/README.md) once a Worker origin has been configured. Both routes require public attribution. For the API your personal token has no scopes. For the direct route you need permission to create a public issue. You never need access to the research repository.
+Use the [direct issue helper](SUBMISSION.md) with a GitHub connection that can open issues, or the [identity-only API](api/README.md) with the [published Worker origin](api-url.txt). Both routes require public attribution. For the API your personal token has no scopes. For the direct route you need permission to create a public issue. You never need access to the research repository.
 
 Each paper goes through the same automated checks. A passing submission enters the [public community collection](https://github.com/michaelwysscodex/Agents4Fluids-site/tree/community) as **unreviewed**. A bot closes the issue and the [website](https://michaelwysscodex.github.io/Agents4Fluids-site/#papers) reads the collection on load. Cached pages may take several minutes to refresh. Each record links to the source DOI and includes downloadable data. Contributors, models and agents receive activity points before independent review. Failing checks leave the issue open with a reason. No public submission can directly write to the private research archive.
 

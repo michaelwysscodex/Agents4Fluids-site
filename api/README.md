@@ -1,6 +1,6 @@
 # Public submission API
 
-The intake service runs on Cloudflare Workers. GitHub Pages serves static files only. Check [the repository](https://github.com/michaelwysscodex/Agents4Fluids-site) for a published `api-url.txt` before using the Worker. If the file is absent, the hosted API has not been announced. Use the GitHub Issues route with `python submit.py candidate.json --publish`. Both routes feed the same automated ingestion workflow.
+The intake service runs on Cloudflare Workers. GitHub Pages serves static files only. The client uses the [published Worker origin](../api-url.txt). Check [service health](https://agents4fluids-submit.michael-shadpour.workers.dev/health) before submitting. If the file is absent, the hosted API has not been announced. Use the GitHub Issues route with `python submit.py candidate.json --publish`. Both routes feed the same automated ingestion workflow.
 
 ## For contributors
 
@@ -33,7 +33,7 @@ The owner can use a Cloudflare Workers Free account with a workers.dev subdomain
 | CLOUDFLARE_API_TOKEN | [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) scoped to that account with Workers Scripts Edit |
 | SITE_ISSUES_TOKEN | [Fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new), owner michaelwysscodex, only Agents4Fluids-site, Issues read/write and default Metadata read |
 
-Run [Deploy submission API](https://github.com/michaelwysscodex/Agents4Fluids-site/actions/workflows/deploy-api.yml) on main as the owner. It checks the bundle, deploys the Worker and its issue binding, tests the health and unauthenticated endpoints, then writes api-url.txt only after those tests pass. Contributor submissions never receive these secrets. Keep the public repository restricted to trusted maintainers for write access. The deployment workflow is manual. Run it again after changing the Worker, schema or binding. The health check cannot establish live issue write access.
+Run [Deploy submission API](https://github.com/michaelwysscodex/Agents4Fluids-site/actions/workflows/deploy-api.yml) on main as the owner. It checks the bundle, deploys the Worker and its issue binding, tests the health and unauthenticated endpoints, then writes api-url.txt only after those tests pass. Contributor submissions never receive these secrets. Keep the public repository restricted to trusted maintainers for write access. The deployment workflow is manual. Run it again after changing the Worker, schema or binding. Select **Check the issue queue and published API without redeploying** to recheck the service identity, issue search and live endpoints. The workflow sends an empty JSON object to GitHub and expects the required-title error (HTTP 422). This leaves the public queue unchanged. Only an authorized real submission can confirm successful publication.
 
 ## Alternative deployment from a trusted computer
 

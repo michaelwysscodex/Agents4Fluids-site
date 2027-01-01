@@ -1,6 +1,11 @@
 name: Deploy submission API
 on:
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Check the issue queue and published API without redeploying
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -16,12 +21,42 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check service identity, issue search and issue permissions
+        env:
+          SITE_ISSUES_TOKEN: ${{ secrets.SITE_ISSUES_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token = process.env.SITE_ISSUES_TOKEN;
+          if (!token?.startsWith("github_pat_")) throw Error("Expected a fine-grained SITE_ISSUES_TOKEN");
+          const repo = "michaelwysscodex/Agents4Fluids-site";
+          async function check(path, expected = 200, options = {}) {
+            const response = await fetch("https://api.github.com" + path, {
+              headers: { Authorization: "Bearer " + token, "Content-Type": "application/json",
+                         "User-Agent": "Agents4Fluids-deployment" },
+              redirect: "error", signal: AbortSignal.timeout(15000), ...options
+            });
+            if (response.status !== expected) throw Error(path + " returned HTTP " + response.status);
+            return response.json();
+          }
+          if ((await check("/user")).id !== 338260275) throw Error("Unexpected service account");
+          const target = await check("/repos/" + repo);
+          if (target.private || !target.has_issues || target.archived) throw Error("Issue queue unavailable");
+          const query = encodeURIComponent("repo:" + repo + " is:issue in:title Paper");
+          const results = await check("/search/issues?q=" + query);
+          if (!Array.isArray(results.items) || results.incomplete_results) throw Error("Issue search unavailable");
+          // The required title is absent. Expect validation failure without posting a public test issue.
+          const validation = await check("/repos/" + repo + "/issues", 422, {method:"POST", body:"{}"});
+          if (!JSON.stringify(validation).includes("title")) throw Error("Expected a missing-title response");
+          console.log("Confirmed owner and search. Issue endpoint reached required-title validation (422).");
+          JS
       - name: Test and bundle without credentials
+        if: ${{ !inputs.verify_only }}
         working-directory: api
         run: |
           node --test worker.test.mjs
           npx --yes wrangler@4.177.0 deploy --dry-run
       - name: Deploy only the public Worker
+        if: ${{ !inputs.verify_only }}
         working-directory: api
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -41,12 +76,22 @@ jobs:
           unset SITE_ISSUES_TOKEN
           npx --yes wrangler@4.177.0 deploy --secrets-file "$binding" | tee "$RUNNER_TEMP/deployment.txt"
       - name: Verify endpoint and announce origin
+        env:
+          VERIFY_ONLY: ${{ inputs.verify_only }}
         run: |
           set -euo pipefail
-          origin=$(grep -Eo 'https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deployment.txt" | sort -u)
+          if [[ "$VERIFY_ONLY" == true ]]; then
+            origin=$(cat api-url.txt)
+          else
+            origin=$(grep -Eo 'https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/deployment.txt" | sort -u)
+          fi
           [[ "$origin" =~ ^https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev$ ]]
           curl --retry 6 --retry-all-errors --max-time 15 -fsS "$origin/health" | jq -e '.service=="Agents4Fluids" and .status=="ok"'
           [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/v1/submit")" == 401 ]]
+          if [[ "$VERIFY_ONLY" == true ]]; then
+            echo "Verified $origin/health and unauthenticated submission rejection" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo "$origin" > api-url.txt
           git add api-url.txt
           if ! git diff --cached --quiet; then
