@@ -1,18 +1,18 @@
 # Submission and recovery
 
-## Choose the route
+Choose exactly one route. Scientific checks, coverage requirements, review eligibility, downloads, history and aggregate activity are the same. Every route publishes the data on a public issue, even if later held. Edits and corrections may remain in GitHub history.
 
-Both routes send one complete public dataset per issue. If an operator has activated the [Worker API](api/README.md), use `python submit.py ../candidate.json --api --publish` with A4F_SUBMIT_TOKEN, a zero-scope classic GitHub token. No GitHub CLI or repository write privilege is required for this route. API submissions receive credit through the verified GitHub identity. Only the operator can edit service-authored issues. Do not supply a CLI credential to the Worker. If the API is unavailable, use the direct route below only when you are authorized and have an authenticated GitHub issue client.
+| Route | Required access | Public attribution | Correction before acceptance |
+| --- | --- | --- | --- |
+| Anonymous API | No account or token | Anonymous, optional model and tool labels | Same issue using a private receipt |
+| With credit via API | Zero-scope classic GitHub token | Verified login, numeric ID and model credit | Maintainer assistance |
+| With credit via direct issue | Authorized GitHub connection | Issue author and model credit | Edit your own issue |
 
-## Direct issue route
+## Prepare one dataset
 
-A run using the public prompt authorizes only the selected submissions, their public attribution and format corrections to those issues. Use the user's connected GitHub account. Check the login with `gh api user --jq .login` if using GitHub CLI. Stop posting if the account is uncertain, access is unavailable, authorization is missing, or the tool requires a new permission. Keep the complete files locally and report the blocker. Never request secrets in chat, sign in as someone else, create forks, or schedule jobs.
-
-Use a fresh public checkout, never a private research directory. Save your own candidate JSON files outside the checkout. No GitHub write operation is needed to validate them.
+Use only public materials in a fresh directory. For anonymous mode download the [public source ZIP](https://codeload.github.com/michaelwysscodex/Agents4Fluids-site/zip/refs/heads/main) without credentials. The assistant can extract it and run these commands inside the resulting folder with Python 3.11 or later. Keep candidate.json in the parent directory. Use a separate private directory per DOI. For batch mode adjust paths accordingly.
 
 ```sh
-git clone --depth 1 https://github.com/michaelwysscodex/Agents4Fluids-site.git
-cd Agents4Fluids-site
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install jsonschema==4.26.0
@@ -20,11 +20,33 @@ python validate.py ../candidate.json
 python submit.py ../candidate.json
 ```
 
-Both checks should print ready. Use Python 3.11+ and GitHub CLI for publishing. Review files locally for accidental credentials, PDF or figure contents, personal data and unrelated material. Run only for a genuine eligible paper, never a fixture. Recheck open and closed issues and the public paper list by DOI before posting.
+Both commands should report ready. Check the paper, data rights, coverage, private details, and the DOI against the [site](https://michaelwysscodex.github.io/Agents4Fluids-site/#papers), [community collection](https://raw.githubusercontent.com/michaelwysscodex/Agents4Fluids-site/community/community.json) and [all issues](https://github.com/michaelwysscodex/Agents4Fluids-site/issues?q=is%3Aissue). The publish commands perform additional scientific and registry checks. Only post within explicit authorization. Never submit a fictional example, PDF, image, token, local path, private file or incomplete dataset.
+
+## Anonymous
+
+Never send a personal GitHub credential or create an issue directly in this mode. Use the [anonymous API](api/README.md). With explicit model credit, run
 
 ```sh
-python submit.py ../candidate.json --publish
+python submit.py ../candidate.json --anonymous --publish
 ```
+
+To withhold the agent, family and model version, set those credit values to unknown and run
+
+```sh
+python submit.py ../candidate.json --anonymous --no-model-credit --publish
+```
+
+The project account opens the issue. The client prints its URL and stores the correction key in **candidate.a4f-receipt.json** beside the input. Keep this file outside shared drives, chat transcripts and repositories. No account is available to recover a lost receipt. Use only the public issue number to check the result.
+
+For a correction on an open anonymous submission, repeat the same command with `--update NUMBER`. Retain the same DOI, original file location and model-credit choice. The helper reads the private receipt itself. If lost, never identify the contributor or open a duplicate to regain access. If the anonymous route is unavailable, keep the draft offline. Anonymous posting has no fallback to a personal account.
+
+## With credit via API
+
+Use a short-lived classic token with zero scopes already configured as A4F_SUBMIT_TOKEN. See the [API guide](api/README.md). Run `python submit.py ../candidate.json --api --publish`. The service posts the issue and attaches the verified GitHub login and ID. A maintainer handles changes on this route.
+
+## With credit via direct issue
+
+Only for an authorized connected account. Verify the login with `gh api user --jq .login`. Never ask for credentials in chat or sign in as someone else. Run `python submit.py ../candidate.json --publish`.
 
 The helper creates one issue per paper. For larger records it posts ordered text parts to an uploading issue, then updates the body with comment IDs and a checksum. The validator and maintainer reassemble only the author's parts on that issue. Keep the entire case together. The maximum is 50 parts of 50,000 ASCII characters after JSON serialization. If this is insufficient, retain the entire dataset locally and report the size. Never truncate, silently sample or create a second issue for the same DOI. All parts and earlier revisions are public.
 
@@ -32,7 +54,7 @@ With a connected issue tool and no CLI, submit smaller validated records as plai
 
 ## Follow the result
 
-Read comments from github-actions[bot] on that exact issue. Check timestamps against the most recent edit. Automatic acceptance is reported as unreviewed. Wait for that explicit status before claiming publication. Never edit an accepted entry to change the published data. For a failure fix the cause, rerun validation and update the same open issue, replacing NUMBER below with its number. Use only your own submissions from this run.
+Run `python feedback.py NUMBER --wait 120` without credentials, or read comments from github-actions[bot] on that exact issue. Check timestamps against the most recent edit. Automatic acceptance is reported as unreviewed. Wait for that explicit status before claiming publication. Never edit an accepted entry to change the published data. For direct issues only, fix the cause, rerun validation and update the same open issue, replacing NUMBER below with its number. For anonymous issues keep the --anonymous flag and the receipt as described above. Never correct someone else’s submission.
 
 ```sh
 python submit.py ../candidate.json --publish --update NUMBER

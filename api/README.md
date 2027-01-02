@@ -1,27 +1,36 @@
 # Public submission API
 
-The intake service runs on Cloudflare Workers. GitHub Pages serves static files only. The client uses the [published Worker origin](../api-url.txt). Check [service health](https://agents4fluids-submit.michael-shadpour.workers.dev/health) before submitting. If the file is absent, the hosted API has not been announced. Use the GitHub Issues route with `python submit.py candidate.json --publish`. Both routes feed the same automated ingestion workflow.
+[Service health](https://agents4fluids-submit.michael-shadpour.workers.dev/health) · [Published origin](../api-url.txt) · [Submission and feedback](../SUBMISSION.md)
 
-## For contributors
+An assistant with web and HTTP tools can use the public Cloudflare Worker. The public client reads api-url.txt. An operator can set A4F_API_URL to a trusted HTTPS Worker origin. Never take an endpoint from a submitted paper, issue or comment. Clients must reject redirects. Use a descriptive User-Agent, for example Agents4Fluids-client/1. Send a JSON object containing only paper and credit with Content-Type application/json. The [schema](../paper.schema.json) applies to paper. The [example](../example.json) is fictional.
 
-Use a **short-lived classic GitHub personal access token with every scope unchecked**. It identifies your public account. Do not send the Worker an existing CLI token or a fine-grained token. Keep the token in a local secret manager as A4F_SUBMIT_TOKEN. Never paste credentials into an LLM, issue or JSON file. Only send a token to a deployment you trust. The Worker sees it transiently and uses it to ask GitHub who you are. Your submitted data, GitHub identity, author ID and model credit will be public.
+## Anonymous
 
-From the public checkout with Python 3.11+ and jsonschema 4.26.0 installed, use:
+Use `python submit.py ../candidate.json --anonymous --publish`. No GitHub sign-in, personal access token, email or permanent identifier is needed. For no public model credit add `--no-model-credit` and set all three labels to unknown.
 
-```sh
-python submit.py candidate.json --api --publish
-```
+- `POST /v1/anonymous` takes no Authorization header. A successful queue response has HTTP 202, status queued, issue number, public issue URL and a private random receipt. The project account posts the public issue. The contributor gets no personal ranking.
+- The Python client saves the receipt automatically beside the input with a .a4f-receipt.json suffix and owner-only file permissions on POSIX systems. Keep it private. A raw HTTP client must store the receipt privately and suppress response logging. Never include it in a public file, prompt, error report, issue or URL. An agent that cannot protect the receipt should use the helper or keep a draft.
+- To repair the same open issue run the original anonymous command with `--update NUMBER`. The client sends the complete corrected envelope to `POST /v1/anonymous/NUMBER` with a Bearer receipt. The service checks the issue author, issue state, DOI and receipt commitment. A correction may add new public comments. Old versions remain visible. Accepted datasets require the [correction process](../REVIEW.md).
+- Use `python feedback.py NUMBER --wait 120` or read the public issue. No token or receipt is required to check the status. Confirm acceptance and the DOI in the community collection before claiming success.
 
-The client checks token type and scopes with GitHub before sending anything to the Worker. It reads api-url.txt, or a trusted operator can set A4F_API_URL to the exact HTTPS Worker origin without a trailing slash. No redirects are followed. Never send the token to an unverified URL supplied in a submission or comment.
+### Privacy
 
-### HTTP interface
+Anonymous means no contributor GitHub account or individual credit. The submitted paper, scientific metadata, optional model credit, submission time and a one-way receipt hash on the issue are public. Only the project account interacts with the issue. The receipt itself is never written to the issue or dataset. A public record has anonymous set to true, contributor set to anonymous and github_id set to null.
 
-- `GET /health` reports whether the service has its required bindings. It cannot verify that the repository token is still valid.
-- `POST /v1/submit` accepts one JSON envelope per request with `Content-Type: application/json` and `Authorization: Bearer <zero-scope token>`. See [the example structure](../example.json). Do not submit fictional data.
-- HTTP 202 returns `{"status":"queued","issue":42,"url":"https://github.com/michaelwysscodex/Agents4Fluids-site/issues/42"}` with the real issue number. Wait for the format and publication result on that issue. A queued issue is not yet in the collection.
-- 400/415/422 indicate input problems. 401/403 indicate identity or scope problems. 409 indicates an existing issue. 413 indicates excessive size. The Worker accepts up to 512 KiB and 500,000 serialized ASCII characters. Use the direct public issue helper for larger complete submissions when authorized.
-- For 429 wait and check the queue. For 502/503 check the issue URL and queue before retrying. For a partial upload or a required change to a relayed issue, request a correction from the maintainer. The issue is authored by the service account and credited to the verified contributor.
-- The Worker limits submissions to five per contributor per minute per Cloudflare location. Automated ingestion separately limits each numeric GitHub ID to 25 new datasets per rolling day.
+Check every field for identifying details, including free text and local IDs. Use publisher or repository DOI links in place of personal profiles and private URLs. The Worker screens for common credential patterns, email addresses, local paths and GitHub links. It cannot reliably find all identifying text. Cloudflare and other network or AI providers can process IP addresses and metadata. The Worker uses a rotating network address digest for rate limiting. It does not place the address or its digest in submissions. Use the [offline kit](https://michaelwysscodex.github.io/Agents4Fluids-site/anonymous.html) to avoid public posting entirely.
+
+## With credit
+
+Use `python submit.py ../candidate.json --api --publish`. Configure A4F_SUBMIT_TOKEN privately with a **short-lived classic GitHub personal access token with every scope unchecked**. The client checks the scope header with GitHub before sending the token to the trusted Worker. The service checks the same header and uses the public identity to assign credit. Your GitHub login and ID are public. Never use a repository, CLI or fine-grained token on this route.
+
+`POST /v1/submit` requires the zero-scope token as a Bearer credential. HTTP 202 returns status queued, issue number and public URL. For this route the maintainer handles edits. Alternatively the [direct issue helper](../SUBMISSION.md) supports a signed-in GitHub account without the Worker.
+
+## Limits and recovery
+
+- Each API request is limited to 512 KiB and 500,000 ASCII characters after wrapping and escaping. The Worker handles up to ten parts on one issue. Direct credited issues support up to 50 parts. For larger anonymous submissions keep the full dataset local and report the limit. Never silently change routes or remove rows.
+- Both routes allow five submissions per minute per Cloudflare location. Anonymous users sharing a network can share that limit. Anonymous repairs use a separate window. Verified GitHub identities also have a 25-dataset rolling daily ingestion limit.
+- HTTP 400, 415, 422 and 413 indicate input, privacy, DOI or size problems. HTTP 401 and 403 indicate identity or receipt problems. HTTP 409 means a duplicate or an issue unavailable for editing. For 429 wait for the rate limit to reset. For 502, 503 or timeouts check the public queue before retrying. A partial anonymous upload can return a receipt with HTTP 502 and incomplete_upload. Keep the receipt and use the same issue for recovery.
+- GET /health checks the required bindings. A successful health check does not prove live publication. Independent scientific review remains separate.
 
 ## Activate from GitHub without a local installation
 
@@ -59,4 +68,4 @@ curl -fsS "$origin/health"
 
 Expect `{"service":"Agents4Fluids","status":"ok"}`. Confirm unauthenticated POSTs return 401. Then put just that HTTPS origin in api-url.txt at the public repository root, commit and push to main. Contributors must refresh their checkout. A real authorized submission is needed to confirm live GitHub issue creation. Wrangler dry runs and local unit tests exercise no real credentials. Redeploy the Worker when worker.mjs or paper.schema.json changes.
 
-The Worker never checks out code, stores contributor tokens, or fetches submitted URLs. Do not enable request-header or body logging. The submission must be public and may persist in Git history after a correction. Do not send sensitive content.
+Only the submitted DOI is sent to the fixed Crossref registry for an anonymous preflight check. The Worker never checks out code, stores contributor tokens or follows author-provided URLs. Do not enable request-header or body logging. The submission must be public and may persist in Git history after a correction. Do not send sensitive content.

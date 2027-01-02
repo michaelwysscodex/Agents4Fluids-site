@@ -26,14 +26,35 @@ def screen(issue, *, lookup=None, account=gh):
     if (issue.get("state") != "open" or "pull_request" in issue
             or not issue["title"].startswith("[Paper] ")):
         return "issue", None
+    raw = issue.get("body") or ""
+    manifest = (json.loads(raw, object_pairs_hook=unique)
+                if raw.startswith('{"a4f_parts":') else None)
     body = assemble(issue).strip()
     if body.startswith("```json") and body.endswith("```"):
         body = body[7:-3].strip()
     item = json.loads(body, object_pairs_hook=unique, parse_constant=number, parse_float=number)
     actor = issue["user"]
-    if actor["type"] != "User":
+    if actor["type"] != "User" or type(actor["id"]) is not int or actor["id"] <= 0:
         return "identity", None
-    if isinstance(item, dict) and "a4f_submitter" in item:
+    anonymous = isinstance(item, dict) and "a4f_anonymous" in item
+    if manifest is not None:
+        allowed = {"a4f_parts", "sha256"}
+        if anonymous:
+            allowed.add("receipt_hash")
+        if set(manifest) != allowed:
+            return "identity", None
+    if anonymous:
+        # Only this service can accept a submission without GitHub credit.
+        # Proof for pending corrections belongs on the issue, never in the dataset.
+        relay = item["a4f_anonymous"]
+        if (actor["id"] != OWNER or set(item) != {"a4f_anonymous", "submission"}
+                or not isinstance(relay, dict) or set(relay) != {"receipt_hash"}
+                or not isinstance(relay["receipt_hash"], str)
+                or not re.fullmatch("[0-9a-f]{64}", relay["receipt_hash"])
+                or (manifest is not None and manifest["receipt_hash"] != relay["receipt_hash"])):
+            return "identity", None
+        item = item["submission"]
+    elif isinstance(item, dict) and "a4f_submitter" in item:
         # Only the configured service account can relay identity. Verify the
         # stable ID against GitHub so a display name alone never grants credit.
         if actor["id"] != OWNER or set(item) != {"a4f_submitter", "submission"}:
@@ -56,8 +77,9 @@ def screen(issue, *, lookup=None, account=gh):
     hold = check(item, lookup=lookup)
     if hold:
         return hold, None
-    return "ready", dict(**item, contributor=actor["login"].lower(),
-                         github_id=actor["id"], issue=issue["number"], status="unreviewed")
+    identity = (dict(contributor="anonymous", github_id=None, anonymous=True) if anonymous
+                else dict(contributor=actor["login"].lower(), github_id=actor["id"]))
+    return "ready", dict(**item, **identity, issue=issue["number"], status="unreviewed")
 
 
 def topic(paper):
@@ -81,13 +103,23 @@ def add(record, entries, published, now):
         return "duplicate"
     if any(e["paper_id"] == p["id"] for e in entries):
         return "paper-id"
-    day = now - timedelta(days=1)
-    if sum(e["github_id"] == record["github_id"] and
-           datetime.fromisoformat(e["accepted_at"]) > day for e in entries) >= 25:
-        return "daily-limit"
+    # The Worker rate-limits anonymous submissions. Null is not a shared account.
+    anonymous = record.get("anonymous") is True
+    if anonymous:
+        if record["github_id"] is not None or record["contributor"] != "anonymous":
+            return "identity"
+    else:
+        if type(record["github_id"]) is not int or record["github_id"] <= 0:
+            return "identity"
+        day = now - timedelta(days=1)
+        if sum(e["github_id"] == record["github_id"] and
+               datetime.fromisoformat(e["accepted_at"]) > day for e in entries) >= 25:
+            return "daily-limit"
     record["accepted_at"] = now.isoformat(timespec="seconds")
     path = "datasets/" + hashlib.sha256(doi.encode("ascii")).hexdigest() + ".json"
     entry = {k: record[k] for k in ("contributor", "github_id", "issue", "status", "accepted_at")}
+    if anonymous:
+        entry["anonymous"] = True
     entry.update(record["credit"])
     entry.update(doi=p["doi"], year=p["year"], title=p["title"], paper_id=p["id"],
                  topic=topic(p), papers=1, record=path, observations=len(p["observations"]),

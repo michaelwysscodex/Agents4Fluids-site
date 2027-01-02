@@ -88,6 +88,8 @@ jobs:
           [[ "$origin" =~ ^https://agents4fluids-submit\.[a-z0-9-]+\.workers\.dev$ ]]
           curl --retry 6 --retry-all-errors --max-time 15 -fsS "$origin/health" | jq -e '.service=="Agents4Fluids" and .status=="ok"'
           [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/v1/submit")" == 401 ]]
+          [[ "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' "$origin/v1/anonymous")" == 422 ]]
+          [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/v1/anonymous/1")" == 401 ]]
           if [[ "$VERIFY_ONLY" == true ]]; then
             echo "Verified $origin/health and unauthenticated submission rejection" >> "$GITHUB_STEP_SUMMARY"
             exit 0

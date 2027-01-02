@@ -13,6 +13,12 @@ from test_scientific import example
 
 class GitPipeline(unittest.TestCase):
     def test_publish_is_idempotent(self):
+        self.publish_case(anonymous=False)
+
+    def test_anonymous_publish_excludes_receipt_and_service_identity(self):
+        self.publish_case(anonymous=True)
+
+    def publish_case(self, *, anonymous):
         with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp):
             def git(*args):
                 return subprocess.check_output(["git", "-c", "user.name=Test",
@@ -29,6 +35,10 @@ class GitPipeline(unittest.TestCase):
             git("clone", "-q", "-b", "community", "--depth=1", Path("remote").resolve().as_uri(), "collection")
             issue = {"state":"open", "number":84, "title":"[Paper] 10.1234/test",
                      "user":{"type":"User","id":7,"login":"Alice"}, "body":json.dumps(example())}
+            if anonymous:
+                issue["user"].update(id=community.OWNER, login="service")
+                issue["body"] = json.dumps(dict(a4f_anonymous={"receipt_hash": "f"*64},
+                                                submission=example()))
             def lookup(doi):
                 return {"DOI":doi,"title":["Heat capacity of H₂O"],"author":[{"family":"Smith"}],
                         "published":{"date-parts":[[2020]]}}
@@ -40,6 +50,15 @@ class GitPipeline(unittest.TestCase):
                 self.assertEqual(community.publish(record, dict(issue, body="edited")), "superseded")
             index = json.loads(git("-C","remote","show","community:community.json"))
             entry, = index["entries"]
-            self.assertEqual(entry["contributor"], "alice")
             self.assertEqual(entry["observations"], 2)
             self.assertEqual(json.loads(git("-C","remote","show","community:"+entry["record"])),record)
+            if anonymous:
+                for obj in (entry, record):
+                    self.assertIs(obj["anonymous"], True)
+                    self.assertIsNone(obj["github_id"])
+                    self.assertEqual(obj["contributor"], "anonymous")
+                    self.assertNotIn("f"*64, json.dumps(obj))
+                    self.assertNotIn("service", json.dumps(obj))
+            else:
+                self.assertEqual(entry["contributor"], "alice")
+                self.assertNotIn("anonymous", entry)
