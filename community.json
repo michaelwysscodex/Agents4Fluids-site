@@ -76,6 +76,25 @@
       "record": "datasets/08924907fd866c0ec6401961e8b161d29c4241514d3f0e61a0577ec4b33c4df7.json",
       "observations": 99,
       "thresholds": 0
+    },
+    {
+      "contributor": "michaelwysscodex",
+      "github_id": 338260275,
+      "issue": 6,
+      "status": "unreviewed",
+      "accepted_at": "2027-01-02T09:06:30+00:00",
+      "agent": "Codex",
+      "family": "GPT",
+      "version": "GPT-6",
+      "doi": "10.6028/jres.117.014",
+      "year": 2012,
+      "title": "Sealed Gravitational Capillary Viscometry of Dimethyl Ether and Two Next-Generation Alternative Refrigerants",
+      "paper_id": "cousins2012",
+      "topic": "Viscosity",
+      "papers": 1,
+      "record": "datasets/14351861f07b8d0dd6ca065bc16a11ac00ef35d3bba1fd4e59f2d4597f8bbbdb.json",
+      "observations": 63,
+      "thresholds": 0
     }
   ]
 }
