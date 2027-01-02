@@ -38,6 +38,25 @@
       "record": "datasets/549a94bf3ab15ad880ca534c73dc218530248757edd2571f06392b4e7f701d71.json",
       "observations": 137,
       "thresholds": 0
+    },
+    {
+      "contributor": "michaelwysscodex",
+      "github_id": 338260275,
+      "issue": 4,
+      "status": "unreviewed",
+      "accepted_at": "2027-01-02T09:04:29+00:00",
+      "agent": "Codex",
+      "family": "GPT",
+      "version": "GPT-6",
+      "doi": "10.3390/molecules29051110",
+      "year": 2024,
+      "title": "Thermodynamic Study of N-Methylformamide and N,N-Dimethyl-Formamide",
+      "paper_id": "ruzicka2024nmf",
+      "topic": "Heat capacity",
+      "papers": 1,
+      "record": "datasets/ed3cc4c902a509ef010847bad73de859f32784ec57177aa96bf01b5e2f44d704.json",
+      "observations": 22,
+      "thresholds": 0
     }
   ]
 }
