@@ -55,6 +55,7 @@ jobs:
         run: |
           node --test worker.test.mjs
           npx --yes wrangler@4.177.0 deploy --dry-run
+          bash check-runtime.sh
       - name: Deploy only the public Worker
         if: ${{ !inputs.verify_only }}
         working-directory: api

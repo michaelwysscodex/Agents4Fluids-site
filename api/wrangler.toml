@@ -1,6 +1,7 @@
 name = "agents4fluids-submit"
 main = "worker.mjs"
 compatibility_date = "2025-10-01"
+compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
 preview_urls = false
 upload_source_maps = false
