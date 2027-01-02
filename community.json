@@ -57,6 +57,25 @@
       "record": "datasets/ed3cc4c902a509ef010847bad73de859f32784ec57177aa96bf01b5e2f44d704.json",
       "observations": 22,
       "thresholds": 0
+    },
+    {
+      "contributor": "michaelwysscodex",
+      "github_id": 338260275,
+      "issue": 5,
+      "status": "unreviewed",
+      "accepted_at": "2027-01-02T09:05:39+00:00",
+      "agent": "Codex",
+      "family": "GPT",
+      "version": "GPT-6",
+      "doi": "10.3390/app11073172",
+      "year": 2021,
+      "title": "Temperature Dependence of Density and Viscosity of Biobutanol-Gasoline Blends",
+      "paper_id": "trost2021biobutanol",
+      "topic": "Viscosity",
+      "papers": 1,
+      "record": "datasets/08924907fd866c0ec6401961e8b161d29c4241514d3f0e61a0577ec4b33c4df7.json",
+      "observations": 99,
+      "thresholds": 0
     }
   ]
 }
