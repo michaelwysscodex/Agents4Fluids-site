@@ -95,6 +95,25 @@
       "record": "datasets/14351861f07b8d0dd6ca065bc16a11ac00ef35d3bba1fd4e59f2d4597f8bbbdb.json",
       "observations": 63,
       "thresholds": 0
+    },
+    {
+      "contributor": "michaelwysscodex",
+      "github_id": 338260275,
+      "issue": 7,
+      "status": "unreviewed",
+      "accepted_at": "2027-01-02T09:07:15+00:00",
+      "agent": "Codex",
+      "family": "GPT",
+      "version": "GPT-6",
+      "doi": "10.6028/bulletin.341",
+      "year": 1918,
+      "title": "Specific heat of liquid ammonia",
+      "paper_id": "osborne1918nh3",
+      "topic": "Heat capacity",
+      "papers": 1,
+      "record": "datasets/50a696de106bee5dabaa1f68a132ec0e0988f1145334a3faf191e5ead10030f8.json",
+      "observations": 27,
+      "thresholds": 0
     }
   ]
 }
