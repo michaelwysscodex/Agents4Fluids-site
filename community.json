@@ -19,6 +19,25 @@
       "record": "datasets/6dd09df69cc30f1ebcfb6069471a36d5ad70cccedf2179446977c5dc76550dec.json",
       "observations": 140,
       "thresholds": 0
+    },
+    {
+      "contributor": "michaelwysscodex",
+      "github_id": 338260275,
+      "issue": 3,
+      "status": "unreviewed",
+      "accepted_at": "2027-01-02T09:03:01+00:00",
+      "agent": "Codex",
+      "family": "GPT",
+      "version": "GPT-6",
+      "doi": "10.1021/acs.jced.4c00525",
+      "year": 2025,
+      "title": "Thermal Behavior of n-Octanol and Related Ether Alcohols",
+      "paper_id": "hoffmann2025cp",
+      "topic": "Heat capacity",
+      "papers": 1,
+      "record": "datasets/549a94bf3ab15ad880ca534c73dc218530248757edd2571f06392b4e7f701d71.json",
+      "observations": 137,
+      "thresholds": 0
     }
   ]
 }
